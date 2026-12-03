@@ -1,0 +1,2333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-05f877e6f9937ecdbfaf7fccb936e656c59a'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';" />
+<title>PixelBug Voxel Poses — Browser Preview</title>
+<style>
+:root { color-scheme: dark; --bg:#141414; --ink:#f7f0da; --edge:#050505; --panel:#242424; --accent:#ffd447; }
+* { box-sizing: border-box; }
+html, body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:system-ui, sans-serif; }
+body { display:grid; place-items:center; padding:16px; overflow:auto; }
+.wrap { width:100%; max-width:4096px; }
+h1 { width:min(100%, 640px); margin:0 auto 10px; font-size:clamp(20px, 4vw, 32px); text-transform:uppercase; letter-spacing:.04em; }
+.stage { border:4px solid var(--edge); box-shadow:8px 8px 0 var(--edge); background:#fff; width:min(100%, 640px); height:auto; aspect-ratio:640 / 360; margin:0 auto; image-rendering:pixelated; }
+canvas:focus-visible { outline:3px solid #ffd447; outline-offset:3px; }
+canvas { display:block; width:100%; height:100%; image-rendering:pixelated; outline:none; }
+.help { width:min(100%, 640px); margin:16px auto 0; padding:12px 14px; border:3px solid var(--edge); background:var(--panel); box-shadow:5px 5px 0 var(--edge); font-weight:800; line-height:1.45; }
+kbd { background:var(--accent); color:#111; border:2px solid var(--edge); padding:1px 5px; box-shadow:2px 2px 0 var(--edge); }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>PixelBug Voxel Poses — Browser Preview</h1>
+<div class="stage"><canvas id="game" width="640" height="360" tabindex="0" aria-label="Playable 2D game" aria-describedby="game-help"></canvas></div>
+<p class="help" id="game-help"><kbd>A</kbd>/<kbd>D</kbd> or arrows move. <kbd>W</kbd>/<kbd>Space</kbd> jumps. <kbd>E</kbd>/<kbd>Enter</kbd> advances dialogue. <kbd>R</kbd> returns to the latest checkpoint.</p>
+<p class="sr-only" id="access-scene" role="status" aria-atomic="true"></p><p class="sr-only" id="access-dialogue" role="status" aria-atomic="true"></p><p class="sr-only" id="access-inventory" role="status" aria-atomic="true"></p>
+<p class="sr-only" id="game-status" aria-live="polite">Game ready.</p>
+</main>
+<script nonce="05f877e6f9937ecdbfaf7fccb936e656c59a">
+window.__PB_HYBRID_STATE__=null;
+const SESSION = (function createPlaySessionState() {
+  const VERSION = 1;
+  const MAX_SAVE_BYTES = 262144;
+  const MAX_TAPE_BYTES = 8388608;
+  const MAX_TAPE_FRAMES = 18000;
+  const DENIED = new Set(["__proto__", "prototype", "constructor"]);
+  function text(value, limit = 96) { return String(value == null ? "" : value).slice(0, limit); }
+  function finite(value, fallback = 0, limit = 100000) {
+    return typeof value === "number" && Number.isFinite(value) ? Math.max(-limit, Math.min(limit, value)) : fallback;
+  }
+  function object(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
+  function variables(value) {
+    return Object.fromEntries(Object.entries(object(value))
+      .filter(([key]) => key.length > 0 && key.length <= 32 && !DENIED.has(key))
+      .slice(0, 128).map(([key, entry]) => [key, text(entry, 256)]));
+  }
+  function inventory(value) {
+    return [...new Set((Array.isArray(value) ? value : []).slice(0, 128)
+      .map(item => text(item, 40).trim()).filter(Boolean))].slice(0, 64);
+  }
+  function position(value) {
+    const item = object(value);
+    return { x:finite(item.x), y:finite(item.y), z:finite(item.z), vx:finite(item.vx),
+      vy:finite(item.vy), vz:finite(item.vz), grounded:item.grounded === true, moving:item.moving === true,
+      facing:item.facing === -1 ? -1 : 1 };
+  }
+  function camera(value) {
+    const item = object(value);
+    return { x:finite(item.x), yaw:finite(item.yaw), pitch:finite(item.pitch),
+      cellSize:finite(item.cellSize, 32, 256), turntable:item.turntable === true };
+  }
+  function checkpoint(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    return { sceneId:text(value.sceneId), x:finite(value.x), y:finite(value.y), z:finite(value.z) };
+  }
+  function queue(value) {
+    return (Array.isArray(value) ? value : []).slice(0, 512).filter(item => item && typeof item === "object")
+      .map(item => ({ id:text(item.id), seen:(Array.isArray(item.seen) ? item.seen : []).slice(0, 100).map(i => text(i)),
+        remaining:Math.max(0, Math.min(36000, Math.floor(finite(item.remaining, 0, 36000)))),
+        sequence:Math.max(0, Math.floor(finite(item.sequence, 0, 10000000))) })).filter(item => item.id);
+  }
+  function snapshot(value, sceneModes = null) {
+    const raw = object(value);
+    const sceneId = text(raw.sceneId);
+    if (!sceneId || (sceneModes && !Object.prototype.hasOwnProperty.call(sceneModes, sceneId))) throw new Error("Unknown saved scene.");
+    const mode = raw.mode === "voxel3d" ? "voxel3d" : "sidescroller";
+    if (sceneModes && sceneModes[sceneId] !== mode) throw new Error("Saved scene type does not match this game.");
+    const dialogue = object(raw.dialogue);
+    return { sceneId, mode, actor:position(raw.actor), camera:camera(raw.camera),
+      variables:variables(raw.variables), inventory:inventory(raw.inventory), checkpoint:checkpoint(raw.checkpoint),
+      randomState:Number.isInteger(raw.randomState) ? raw.randomState >>> 0 : 0,
+      tick:Math.max(0, Math.floor(finite(raw.tick, 0, 100000000))),
+      queue:queue(raw.queue), entered:(Array.isArray(raw.entered) ? raw.entered : []).slice(0, 128).map(item => text(item)),
+      finished:raw.finished === true,
+      dialogue:{ active:dialogue.active === true, line:Math.max(-1, Math.min(10000, Math.floor(finite(dialogue.line, -1, 10000)))),
+        characterId:text(dialogue.characterId), revealChars:Math.max(0,Math.min(10000,Math.floor(finite(dialogue.revealChars,0,10000)))),
+        continuationId:text(dialogue.continuationId),
+        continuationSeen:(Array.isArray(dialogue.continuationSeen) ? dialogue.continuationSeen : []).slice(0, 100).map(i => text(i)) },
+      message:text(raw.message, 180) };
+  }
+  function handoff(value, sceneModes, sourceSceneId) {
+    const raw=object(value);
+    if(typeof raw.sceneId!=="string" || !Object.hasOwn(sceneModes,raw.sceneId) || sceneModes[raw.sceneId]===sceneModes[sourceSceneId])throw new Error("Invalid destination scene.");
+    if(raw.snapshot?.sceneId!==sourceSceneId || raw.snapshot?.mode!==sceneModes[sourceSceneId])throw new Error("Invalid transition source.");
+    const state=snapshot(raw.snapshot,sceneModes);
+    const cp=checkpoint(raw.checkpoint);
+    if(cp && !Object.hasOwn(sceneModes,cp.sceneId))throw new Error("Invalid checkpoint scene.");
+    let entry=null;
+    if(raw.entry!=null){
+      if(typeof raw.entry!=="object" || Array.isArray(raw.entry))throw new Error("Invalid scene entry.");
+      entry={};
+      for(const axis of ["x","y","z"]){
+        const coordinate=raw.entry[axis];
+        if(coordinate==null)continue;
+        if(typeof coordinate!=="number" || !Number.isFinite(coordinate) || Math.abs(coordinate)>100000)throw new Error("Invalid scene entry coordinate.");
+        entry[axis]=coordinate;
+      }
+    }
+    return {sceneId:raw.sceneId,variables:variables(raw.variables),inventory:inventory(raw.inventory),checkpoint:cp,entry,
+      randomState:Number.isInteger(raw.randomState)?raw.randomState>>>0:state.randomState,state};
+  }
+  function createAnnouncer(document, prefix) {
+    const previous={};
+    function update(name,value){
+      if(previous[name]===value)return;
+      previous[name]=value;
+      const target=document.getElementById(prefix+name);if(target)target.textContent=value;
+    }
+    let items=null;
+    return {
+      reset(){items=null;for(const name of ["dialogue","inventory","scene"])update(name,"");},
+      observe({scene,dialogue,inventory,replay=false}){
+        if(replay){items=null;return;}
+        update("scene",scene||"");update("dialogue",dialogue||"");
+        const next=Array.isArray(inventory)?inventory:[];
+        if(items){
+          const added=next.filter(item=>!items.includes(item)),removed=items.filter(item=>!next.includes(item));
+          if(added.length||removed.length)update("inventory",[added.length?"Acquired: "+added.join(", "):"",removed.length?"Removed or used: "+removed.join(", "):""].filter(Boolean).join(". "));
+        }
+        items=[...next];
+      }
+    };
+  }
+  function checksum(source) {
+    let hash = 2166136261;
+    for (let i = 0; i < source.length; i++) {
+      hash ^= source.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return hash.toString(16).padStart(8, "0");
+  }
+  function byteLength(value) {
+    let count=0;
+    for(const character of value){const code=character.codePointAt(0);count+=code<128?1:code<2048?2:code<65536?3:4;}
+    return count;
+  }
+  function encode(kind, payload, maximum) {
+    const body = JSON.stringify({ version:VERSION, kind, payload });
+    const envelope=JSON.stringify({ body, checksum:checksum(body) });
+    if (byteLength(body)>maximum || byteLength(envelope)>maximum+256) throw new Error("Session data exceeds the size limit.");
+    return envelope;
+  }
+  function decode(serialized, expected, maximum) {
+    if (typeof serialized !== "string" || serialized.length > maximum + 256 || byteLength(serialized)>maximum+256) throw new Error("Session data is too large.");
+    const envelope = JSON.parse(serialized);
+    if (!envelope || typeof envelope.body !== "string" || envelope.checksum !== checksum(envelope.body)) throw new Error("Session data failed integrity check.");
+    if(byteLength(envelope.body)>maximum)throw new Error("Session data is too large.");
+    const content = JSON.parse(envelope.body);
+    if (content.version !== VERSION || content.kind !== expected) throw new Error("Unsupported session format.");
+    return content.payload;
+  }
+  function packSave(raw, sceneModes, gameId = "") {
+    return encode("save", { gameId:text(gameId,256), state:snapshot(raw, sceneModes) }, MAX_SAVE_BYTES);
+  }
+  function unpackSave(data, sceneModes, gameId = "") {
+    const dataSet = decode(data, "save", MAX_SAVE_BYTES);
+    if (text(dataSet.gameId,256) !== text(gameId,256)) throw new Error("Save belongs to a different game.");
+    return snapshot(dataSet.state, sceneModes);
+  }
+  function packTape(raw, sceneModes, gameId = "") {
+    const source = object(raw);
+    if (!Array.isArray(source.frames) || source.frames.length < 1 || source.frames.length > MAX_TAPE_FRAMES) throw new Error("Invalid replay length.");
+    const frames = source.frames.map(frame => snapshot(frame, sceneModes));
+    return encode("replay", { gameId:text(gameId,256), frames, sampleRate:30 }, MAX_TAPE_BYTES);
+  }
+  function unpackTape(data, sceneModes, gameId = "") {
+    const record = decode(data, "replay", MAX_TAPE_BYTES);
+    if (text(record.gameId,256) !== text(gameId,256)) throw new Error("Replay belongs to a different game.");
+    if (!record || !Array.isArray(record.frames) || record.frames.length < 1 || record.frames.length > MAX_TAPE_FRAMES) throw new Error("Invalid replay frames.");
+    return { frames:record.frames.map(frame => snapshot(frame, sceneModes)), sampleRate:30 };
+  }
+  function createRecorder(sceneModes) {
+    let frames = [];
+    let bytes = 0;
+    let stopped = false;
+    return {
+      push(value) {
+        if (stopped) return false;
+        const next = snapshot(value, sceneModes);
+        const size = byteLength(JSON.stringify(JSON.stringify(next))) + 4;
+        if (frames.length >= MAX_TAPE_FRAMES || bytes + size > MAX_TAPE_BYTES - 4096) { stopped = true; return false; }
+        frames.push(next); bytes += size; return true;
+      },
+      stop() { stopped = true; return { frames:frames.slice(), sampleRate:30 }; },
+      get size() { return frames.length; },
+      get stopped() { return stopped; }
+    };
+  }
+  function createStorage(storage, gameId) {
+    const identity=text(gameId,256);
+    const prefix = "pixelbug.session.v1." + checksum(identity) + checksum([...identity].reverse().join("")) + ".";
+    function slot(number) {
+      if (![1, 2, 3].includes(number)) throw new RangeError("Save slot must be 1, 2, or 3.");
+      return prefix + "slot." + number;
+    }
+    return {
+      save(number, state, sceneModes) {
+        const serialized = packSave(state, sceneModes, identity);
+        storage.setItem(slot(number), serialized);
+        return serialized;
+      },
+      load(number, sceneModes) {
+        const value = storage.getItem(slot(number));
+        if (!value) return null;
+        return unpackSave(value, sceneModes, identity);
+      },
+      erase(number) { storage.removeItem(slot(number)); },
+      present(number) { return storage.getItem(slot(number)) !== null; }
+    };
+  }
+  return { VERSION, MAX_SAVE_BYTES, MAX_TAPE_FRAMES, MAX_TAPE_BYTES, snapshot, handoff, createAnnouncer, checksum, packSave, unpackSave,
+    packTape, unpackTape, createRecorder, createStorage };
+})();
+const SESSION_UI = (function createPlaySessionControls() {
+  function mount(options) {
+    const { session, document, window, capture, restore, recordEnabled, sceneModes, gameId, legacyGameId, container, savePortable } = options;
+    if (typeof document?.createElement !== "function" || typeof document?.querySelector !== "function") return { receive() {} };
+    const panel = document.createElement("section");
+    if (typeof panel?.setAttribute !== "function") return { receive() {} };
+    panel.setAttribute("aria-label", "Save and session replay controls");
+    panel.className = "game-session-controls";
+    panel.innerHTML = `<div role="group" aria-label="Game saves">
+      <label for="session-slot">Save slot</label><select id="session-slot" aria-label="Choose save slot"><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option></select>
+      <button type="button" data-action="save">Save game</button><button type="button" data-action="load">Load game</button>
+      <button type="button" data-action="delete">Delete save</button><button type="button" data-action="save-file">Download save file</button>
+      <button type="button" data-action="import-save">Import save file</button><input class="session-visually-hidden" type="file" accept=".pbsave,application/json" id="session-save-file" aria-label="Select saved game file"/></div>
+      <div role="group" aria-label="Game recording and replay"><button type="button" data-action="record" aria-pressed="false">Start recording</button>
+      <button type="button" data-action="stop-record">Stop recording</button><button type="button" data-action="replay">Replay session</button>
+      <button type="button" data-action="stop-replay">Stop replay</button><button type="button" data-action="replay-file">Download replay</button>
+      <button type="button" data-action="import-replay">Import replay</button><input class="session-visually-hidden" type="file" accept=".pbreplay,application/json" id="session-replay-file" aria-label="Select replay file"/></div>
+      <p role="status" aria-live="polite" class="session-message">Three game save slots and session recording available.</p>`;
+    const style=options.inlineStyles===false?null:document.createElement("style");
+    if(style)style.textContent=`.game-session-controls{margin:12px auto;padding:12px;border:2px solid #829aa0;border-radius:7px;max-width:900px;font:14px system-ui;background:#20343b;color:#fff}.game-session-controls div{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:9px}.game-session-controls button,.game-session-controls select{padding:8px;border-radius:4px;border:1px solid #bed7d7;color:#fff;background:#354952;cursor:pointer}.game-session-controls :focus-visible{outline:3px solid #ffe073;outline-offset:2px}.session-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}`;
+    if(style)document.head.appendChild(style);
+    (container || document.querySelector("main"))?.appendChild(panel);
+    const status=panel.querySelector(".session-message");
+    const notify=value=>{status.textContent=String(value).slice(0,180);};
+    let storage;
+    try{storage=window.localStorage;}catch{storage={getItem(){return null;},setItem(){throw new Error("Storage is unavailable.");},removeItem(){}};}
+    const store=session.createStorage(storage,gameId);
+    const legacyStore=legacyGameId && legacyGameId!==gameId ? session.createStorage(storage,legacyGameId) : null;
+    let olderSaves=false;
+    try{olderSaves=Boolean(legacyStore&&[1,2,3].some(number=>legacyStore.present(number)));}catch{}
+    if(olderSaves){
+      const action=document.createElement("button");
+      action.type="button";action.dataset.action="legacy-load";
+      action.textContent="Recover older save";
+      action.setAttribute("aria-label","Recover an older title-based save after confirming its identity");
+      panel.querySelector('[role="group"]').appendChild(action);
+    }
+    function allowLegacy(){
+      return typeof window.confirm==="function" && window.confirm("Older saves identify projects only by title and scene list. This may belong to another project. Recover it here?");
+    }
+    function decodeImported(data,kind){
+      try{return kind==="save"?session.unpackSave(data,sceneModes,gameId):session.unpackTape(data,sceneModes,gameId);}
+      catch(error){
+        if(!legacyStore || !/belongs to a different game/.test(String(error.message)))throw error;
+        if(!allowLegacy())throw new Error("Legacy import cancelled.");
+        return kind==="save"?session.unpackSave(data,sceneModes,legacyGameId):session.unpackTape(data,sceneModes,legacyGameId);
+      }
+    }
+    let recorder=null,lastTape=null,playing=false,replayTimer=null,originalState=null,disposed=false;
+    function slot(){return Number(panel.querySelector("#session-slot").value);}
+    async function download(source,name){
+      if (typeof savePortable === "function") {
+        const saved=await savePortable(source,"pixelbug-"+name);
+        if (saved === false) throw new Error("File export cancelled.");
+        return;
+      }
+      const url=URL.createObjectURL(new Blob([source],{type:"application/json"}));
+      const link=document.createElement("a");link.href=url;link.download="pixelbug-"+name;
+      document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),5000);
+    }
+    function stopRecord(){
+      if(!recorder)return;
+      lastTape=recorder.stop();recorder=null;recordEnabled(false);
+      panel.querySelector('[data-action="record"]').setAttribute("aria-pressed","false");
+      notify("Recording stopped with "+lastTape.frames.length+" frames.");
+    }
+    function stopReplay(restoreOriginal=true){
+      if(replayTimer!==null){window.clearInterval(replayTimer);replayTimer=null;}
+      if(!playing)return;
+      playing=false;
+      if(restoreOriginal&&originalState)restore(originalState,false);
+      originalState=null;
+    }
+    function receive(type,details){
+      if(type==="frame"&&recorder){
+        try{if(!recorder.push(details.state)){stopRecord();notify("Recording limit reached.");}}
+        catch{stopRecord();notify("Recording frame could not be validated.");}
+      }
+    }
+    async function importFile(file,kind){
+      if(!file||disposed)return;
+      if(file.size>(kind==="save"?session.MAX_SAVE_BYTES:session.MAX_TAPE_BYTES)+256)throw new Error("Imported file exceeds limit.");
+      const data=await file.text();
+      if(disposed)return;
+      if(kind==="save"){
+        stopReplay(false);stopRecord();restore(decodeImported(data,"save"),false);notify("Saved game imported.");
+      }else{lastTape=decodeImported(data,"replay");notify("Replay imported ("+lastTape.frames.length+" frames).");}
+    }
+    panel.addEventListener("click",async event=>{
+      const action=event.target.closest("button[data-action]")?.dataset.action;
+      if(!action||disposed)return;
+      try{
+        if(action==="save"){store.save(slot(),capture(),sceneModes);notify("Saved to slot "+slot()+".");}
+        if(action==="load"){
+          const state=store.load(slot(),sceneModes);
+          if(!state)throw new Error("Save slot is empty.");stopReplay(false);stopRecord();restore(state,false);notify("Slot "+slot()+" loaded.");
+        }
+        if(action==="delete"){store.erase(slot());notify("Slot "+slot()+" deleted.");}
+        if(action==="legacy-load"){
+          if(!legacyStore?.present(slot()))throw new Error("Older save slot is empty.");
+          if(!allowLegacy())throw new Error("Legacy recovery cancelled.");
+          const state=legacyStore.load(slot(),sceneModes);
+          if(!state)throw new Error("Older save slot is empty.");
+          store.save(slot(),state,sceneModes);
+          stopReplay(false);stopRecord();restore(state,false);
+          notify("Older save recovered to slot "+slot()+".");
+        }
+        if(action==="save-file"){await download(session.packSave(capture(),sceneModes,gameId),"save.pbsave");notify("Save file exported.");}
+        if(action==="import-save")panel.querySelector("#session-save-file").click();
+        if(action==="record"){
+          if(playing)throw new Error("Stop replay first.");
+          if(recorder){stopRecord();return;}
+          recorder=session.createRecorder(sceneModes);recorder.push(capture());recordEnabled(true);
+          panel.querySelector('[data-action="record"]').setAttribute("aria-pressed","true");
+          notify("Recording. Maximum ten minutes at 30 frames per second.");
+        }
+        if(action==="stop-record")stopRecord();
+        if(action==="replay"){
+          if(!lastTape)throw new Error("No recording available.");
+          stopRecord();stopReplay(false);originalState=capture();playing=true;
+          let index=0;restore(lastTape.frames[index],true);
+          replayTimer=window.setInterval(()=>{
+            index++;
+            if(index>=lastTape.frames.length){stopReplay(true);notify("Replay finished.");return;}
+            restore(lastTape.frames[index],true);
+          },1000/30);
+          notify("Replaying "+lastTape.frames.length+" recorded frames.");
+        }
+        if(action==="stop-replay"){stopReplay();notify("Replay stopped.");}
+        if(action==="replay-file"){
+          if(!lastTape)throw new Error("No recording available.");
+          await download(session.packTape(lastTape,sceneModes,gameId),"replay.pbreplay");notify("Replay file exported.");
+        }
+        if(action==="import-replay")panel.querySelector("#session-replay-file").click();
+      }catch(error){notify(error.message||error);}
+    });
+    for(const [id,kind] of [["session-save-file","save"],["session-replay-file","replay"]]){
+      const input=panel.querySelector("#"+id);
+      input.addEventListener("change",async()=>{
+        try{await importFile(input.files?.[0],kind);}catch(error){notify(error.message||error);}
+        finally{input.value="";}
+      });
+    }
+    return { receive, stopRecord, stopReplay, panel, get playing(){return playing;},
+      dispose(){ disposed=true; stopRecord(); stopReplay(false); panel.remove(); style?.remove(); } };
+  }
+  return { mount };
+})();
+const CORE = (function createPlayRuntimeCore() {
+  const REFERENCE_FPS = 60;
+
+  function finite(value, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  }
+
+  function clamp(value, minimum, maximum) {
+    return Math.max(minimum, Math.min(finite(value, minimum), maximum));
+  }
+
+  function frameDelta(now, previous, fallback = 1 / REFERENCE_FPS) {
+    const current = finite(now, 0);
+    const before = finite(previous, 0);
+    if (current <= 0 || before <= 0 || current <= before) return fallback;
+    return clamp((current - before) / 1000, 1 / 1000, 0.05);
+  }
+
+  const FIXED_STEP_SECONDS = 1 / REFERENCE_FPS;
+  const MAX_CATCH_UP_STEPS = 8;
+  function createSimulationClock() {
+    return { lastTime: 0, accumulator: 0, ticks: 0, generation: 0, droppedSteps: 0 };
+  }
+  function resetSimulationClock(clock) {
+    clock.lastTime = 0;
+    clock.accumulator = 0;
+    clock.generation = (clock.generation || 0) + 1;
+    return clock;
+  }
+  function advanceSimulationClock(clock, now, simulate) {
+    if (!clock || typeof simulate !== "function") throw new TypeError("Simulation clock requires a callback.");
+    const current = finite(now, 0);
+    const first = !(clock.lastTime > 0) || current <= 0;
+    const elapsed = first ? FIXED_STEP_SECONDS : clamp((current - clock.lastTime) / 1000, 0, 0.25);
+    clock.lastTime = current > 0 ? current : clock.lastTime;
+    clock.accumulator += elapsed;
+    const available = Math.floor((clock.accumulator + 1e-10) / FIXED_STEP_SECONDS);
+    const count = Math.min(MAX_CATCH_UP_STEPS, available);
+    const skipped = available - count;
+    clock.accumulator = Math.max(0, clock.accumulator - available * FIXED_STEP_SECONDS);
+    clock.droppedSteps += skipped;
+    const generation = clock.generation;
+    let executed = 0;
+    for (let index = 0; index < count && generation === clock.generation; index++) {
+      simulate(FIXED_STEP_SECONDS, clock.ticks);
+      clock.ticks++;
+      executed++;
+    }
+    return { steps: executed, dropped: skipped, alpha: clock.accumulator / FIXED_STEP_SECONDS };
+  }
+  function jumpEdge(pressed, previousHeld) {
+    return Boolean(pressed) && !Boolean(previousHeld);
+  }
+
+  const COYOTE_TICKS = 5;
+  const JUMP_BUFFER_TICKS = 6;
+  function createJumpAssist() { return { held: false, coyote: 0, buffer: 0 }; }
+  function resetJumpAssist(state) {
+    state.held = false;
+    state.coyote = 0;
+    state.buffer = 0;
+    return state;
+  }
+  function assistedJump(state, pressed, grounded, disabled = false) {
+    const rising = jumpEdge(pressed, state.held);
+    state.held = Boolean(pressed);
+    state.coyote = grounded ? COYOTE_TICKS : Math.max(0, state.coyote - 1);
+    state.buffer = rising && !disabled ? JUMP_BUFFER_TICKS : Math.max(0, state.buffer - 1);
+    if (disabled) state.buffer = 0;
+    if (!disabled && state.coyote > 0 && state.buffer > 0) {
+      state.coyote = 0;
+      state.buffer = 0;
+      return true;
+    }
+    return false;
+  }
+
+  // Animation policy
+  function animationState(actor = {}, mode = {}) {
+    const vertical = finite(actor.vy, 0);
+    const moving = Math.abs(finite(actor.vx, 0)) > .08;
+    const state = actor.grounded ? (moving ? "run" : "idle") : (vertical < 0 ? "rise" : "fall");
+    const frame = state === "fall" ? mode.fallFrame ?? mode.jumpFrame
+      : state === "rise" ? mode.riseFrame ?? mode.jumpFrame
+      : state === "run" ? mode.runFrame ?? mode.walkFrame : mode.idleFrame;
+    return { state, frame: Number.isFinite(Number(frame)) ? Number(frame) : 0 };
+  }
+  function parseClip(value, frameCount = 1000) {
+    const data = Array.isArray(value) ? value : String(value || "").split(",");
+    return data.slice(0, 12).map(v => String(v).trim()).filter(v => /^\d{1,4}$/.test(v))
+      .map(Number).filter(v => v < frameCount);
+  }
+  function frameSelection(actor = {}, mode = {}, tick = 0) {
+    const animation = animationState(actor, mode);
+    const direction = ["left", "right", "up", "down"].includes(actor.direction) ? actor.direction : actor.facing < 0 ? "left" : "right";
+    const holdKey = animation.state === "run" ? "runClipTicks" : animation.state === "idle" ? "idleClipTicks" : "airClipTicks";
+    const hold = clamp(Math.floor(finite(mode[holdKey], finite(mode.clipFrameTicks, 8))), 2, 60);
+    const choose = frames => frames[Math.floor(Math.max(0, finite(tick, 0)) / hold) % frames.length];
+    const directional = actor.grounded ? parseClip(mode[direction + (animation.state === "run" ? "RunClip" : "IdleClip")]) : [];
+    if (directional.length) return {frame:choose(directional),flip:false,direction,directional:true,state:animation.state};
+    const cardinal = actor.grounded ? parseClip(mode[direction + "Clip"]) : [];
+    if (cardinal.length) return { frame:choose(cardinal), flip:false, direction, directional:true,state:animation.state };
+    const frames = parseClip(mode[animation.state + "Clip"]);
+    return { frame:frames.length ? choose(frames) : animation.frame,
+      flip:direction === "left", direction, directional:false,state:animation.state };
+  }
+  function animatedFrame(actor = {}, mode = {}, tick = 0) {
+    return frameSelection(actor, mode, tick).frame;
+  }
+  function horizontalVelocity(previous, direction, speed, seconds, mode = {}) {
+    const input = clamp(finite(direction, 0), -1, 1);
+    const target = input * Math.max(0, finite(speed, 0));
+    const ramp = input ? clamp(finite(mode.acceleration, 0), 0, 120) : clamp(finite(mode.friction, 0), 0, 120);
+    if (!ramp) return target;
+    const difference = target - finite(previous, 0);
+    const amount = ramp * REFERENCE_FPS * Math.max(0, finite(seconds, 0));
+    return finite(previous, 0) + Math.sign(difference) * Math.min(Math.abs(difference), amount);
+  }
+  function releasedJumpVelocity(velocity, jumpHeld, mode = {}) {
+    if (jumpHeld || mode.variableJump !== true || velocity >= 0) return velocity;
+    return velocity * .55;
+  }
+  function physics(playMode = {}) {
+    const moveUnits = clamp(finite(playMode.moveSpeed, 3), 0.25, 20);
+    const jumpUnits = clamp(finite(playMode.jumpStrength, 8), 0.5, 30);
+    const gravityUnits = clamp(finite(playMode.gravity, 0.45), 0.05, 4);
+    const scrollUnits = clamp(finite(playMode.scrollSpeed, 0), 0, 20);
+    return {
+      moveSpeed: moveUnits * REFERENCE_FPS,
+      jumpSpeed: jumpUnits * REFERENCE_FPS,
+      gravity: gravityUnits * REFERENCE_FPS * REFERENCE_FPS,
+      scrollSpeed: scrollUnits * REFERENCE_FPS
+    };
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function advanceAxis(position, velocity, seconds) {
+    return finite(position, 0) + finite(velocity, 0) * clamp(seconds, 0, 0.05);
+  }
+
+  function advanceVelocity(velocity, acceleration, seconds) {
+    return finite(velocity, 0) + finite(acceleration, 0) * clamp(seconds, 0, 0.05);
+  }
+
+  function autoScroll(cameraX, maxCameraX, scrollSpeed, seconds) {
+    const current = clamp(cameraX, 0, Math.max(0, finite(maxCameraX, 0)));
+    const next = current + Math.max(0, finite(scrollSpeed, 0)) * clamp(seconds, 0, 0.05);
+    return clamp(next, 0, Math.max(0, finite(maxCameraX, 0)));
+  }
+
+  function smoothingAlpha(referenceAlpha, seconds) {
+    const alpha = clamp(referenceAlpha, 0, 1);
+    const frames = clamp(seconds, 0, 0.05) * REFERENCE_FPS;
+    return frames > 0 ? 1 - Math.pow(1 - alpha, frames) : 0;
+  }
+
+  return { REFERENCE_FPS, FIXED_STEP_SECONDS, MAX_CATCH_UP_STEPS, finite, clamp, frameDelta, physics, rectsOverlap, advanceAxis, advanceVelocity, autoScroll, smoothingAlpha, createSimulationClock, resetSimulationClock, advanceSimulationClock, jumpEdge, createJumpAssist, resetJumpAssist, assistedJump, animationState, parseClip, animatedFrame, frameSelection, horizontalVelocity, releasedJumpVelocity, COYOTE_TICKS, JUMP_BUFFER_TICKS };
+})();
+const INPUT = (function createPlayInputController() {
+  function readGamepad(pads) {
+    const pad = Array.from(pads || []).find(Boolean);
+    if (!pad) return { left: false, right: false, up: false, down: false, jump: false, interact: false };
+    const x = Number(pad.axes?.[0]) || 0;
+    const y = Number(pad.axes?.[1]) || 0;
+    return {
+      left: x < -0.35 || pad.buttons?.[14]?.pressed === true,
+      right: x > 0.35 || pad.buttons?.[15]?.pressed === true,
+      up: y < -0.35 || pad.buttons?.[12]?.pressed === true,
+      down: y > 0.35 || pad.buttons?.[13]?.pressed === true,
+      jump: pad.buttons?.[0]?.pressed === true,
+      interact: pad.buttons?.[1]?.pressed === true || pad.buttons?.[2]?.pressed === true
+    };
+  }
+  function directions(keys = {}, pad = {}, disabled = false, prefs = null) {
+    if(prefs)return Object.fromEntries(["left","right","up","down","jump"].map(name=>[name,!disabled&&Boolean(held(keys,prefs,name)||pad[name])]));
+    return {
+      left: !disabled && Boolean(keys.ArrowLeft || keys.KeyA || pad.left),
+      right: !disabled && Boolean(keys.ArrowRight || keys.KeyD || pad.right),
+      up: !disabled && Boolean(keys.ArrowUp || keys.KeyW || pad.up),
+      down: !disabled && Boolean(keys.ArrowDown || keys.KeyS || pad.down),
+      jump: !disabled && Boolean(keys.Space || pad.jump)
+    };
+  }
+  const defaults={left:["ArrowLeft","KeyA"],right:["ArrowRight","KeyD"],up:["ArrowUp","KeyW"],down:["ArrowDown","KeyS"],jump:["Space"],interact:["KeyE","Enter"],reset:["KeyR"]};
+  const allowed=[...new Set([...Object.values(defaults).flat(),...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ",letter=>"Key"+letter),...Array.from("0123456789",digit=>"Digit"+digit)])];
+  function preferences(value={},motion=false){
+    const bindings={};
+    for(const name of Object.keys(defaults)){
+      const key=value?.bindings?.[name];
+      if(allowed.includes(key)&&!Object.entries(defaults).some(([other,codes])=>other!==name&&codes.includes(key))&&!Object.values(bindings).includes(key))bindings[name]=key;
+    }
+    return {bindings,reduceMotion:typeof value?.reduceMotion==="boolean"?value.reduceMotion:motion,dialogueSpeed:[0,12,22,45].includes(value?.dialogueSpeed)?value.dialogueSpeed:22};
+  }
+  function actionFor(code,prefs){return Object.keys(defaults).find(name=>(prefs.bindings[name]?[prefs.bindings[name]]:defaults[name]).includes(code))||"";}
+  function held(keys,prefs,name){return (prefs.bindings[name]?[prefs.bindings[name]]:defaults[name]).some(code=>keys[code]);}
+  function mountPreferences(document,initial,change,voxelOnly=false){
+    if(!document.querySelector||!document.createElement)return;
+    const host=document.querySelector("main");if(!host)return;
+    const section=document.createElement("section");section.className="game-access-settings";
+    const heading=document.createElement("button");heading.type="button";heading.textContent="Accessibility and controls";heading.setAttribute("aria-expanded","false");heading.setAttribute("aria-controls","game-access-settings-fields");
+    const panel=document.createElement("div");panel.id="game-access-settings-fields";panel.hidden=true;
+    heading.addEventListener("click",()=>{panel.hidden=!panel.hidden;heading.setAttribute("aria-expanded",String(!panel.hidden));});
+    section.append(heading,panel);
+    let value=preferences(initial);
+    const status=document.createElement("p");status.setAttribute("role","status");status.className="sr-only";
+    const field=(name,options,current,onChange)=>{
+      const label=document.createElement("label"),select=document.createElement("select");label.textContent=name+" ";select.setAttribute("aria-label",name);
+      for(const [key,text] of options){const option=document.createElement("option");option.value=key;option.textContent=text;select.append(option);}
+      select.value=current;select.addEventListener("change",()=>onChange(select));label.append(select);panel.append(label,document.createElement("br"));return select;
+    };
+    function commit(next){value=preferences(next);change(value);status.textContent="Game preferences updated.";}
+    for(const name of Object.keys(defaults)){
+      const choices=allowed.filter(key=>!Object.entries(defaults).some(([other,codes])=>other!==name&&codes.includes(key)));
+      field(name[0].toUpperCase()+name.slice(1),[["","Default ("+defaults[name].map(key=>key.replace(/^Key|^Digit/,"")).join(" / ")+")"],...choices.map(key=>[key,key.replace(/^Key|^Digit/,"")])],value.bindings[name]||"",select=>{
+        if(select.value&&Object.entries(value.bindings).some(([other,key])=>other!==name&&key===select.value)){select.value=value.bindings[name]||"";status.textContent="That key is already assigned.";return;}
+        commit({...value,bindings:{...value.bindings,[name]:select.value}});
+      });
+    }
+    if(!voxelOnly)field("2D dialogue speed",[["0","Instant"],["12","Fast"],["22","Normal"],["45","Slow"]],String(value.dialogueSpeed),select=>commit({...value,dialogueSpeed:Number(select.value)}));
+    field("Motion",[["false","Standard"],["true","Reduced"]],String(value.reduceMotion),select=>commit({...value,reduceMotion:select.value==="true"}));
+    panel.append(status);host.append(section);
+  }
+  return { readGamepad, directions, preferences, actionFor, held, mountPreferences };
+})();
+const PORTAL = (function createPlayScenePortal() {
+  function optionalCoordinate(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+  function entry(prop = {}, destination = {}) {
+    const x = optionalCoordinate(prop.targetX), other = optionalCoordinate(prop.targetY);
+    if (destination.worldType === "voxel3d") return { x, z: other };
+    return { x, y: other };
+  }
+  return { entry };
+})();
+const VIEWPORT = (function createPlayViewportController() {
+  const finite = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  function dimensions(mode = {}) {
+    return { width: clamp(finite(mode.sceneWidth, 640), 160, 4096), height: clamp(finite(mode.sceneHeight, 360), 120, 2160) };
+  }
+  function worldWidth(mode = {}, canvasWidth = 640) {
+    return Math.max(canvasWidth, Math.min(finite(mode.worldWidth, Math.max(1600, canvasWidth)), 20000));
+  }
+  function clampCamera(cameraX, maxWorldWidth, canvasWidth) {
+    return clamp(finite(cameraX, 0), 0, Math.max(0, maxWorldWidth - canvasWidth));
+  }
+  function updateCamera({ cameraX = 0, actorX = 0, actorWidth = 0, canvasWidth = 640,
+    maxWorldWidth = 1600, running = false, seconds = 0, follow = true,
+    autoScroll = false, scrollSpeed = 0, smoothingAlpha = null } = {}) {
+    const maximum = Math.max(0, maxWorldWidth - canvasWidth);
+    const previous = clampCamera(cameraX, maxWorldWidth, canvasWidth);
+    let next = previous;
+    if (follow) {
+      const center = finite(actorX, 0) + Math.max(0, finite(actorWidth, 0)) / 2;
+      const leftInset = Math.max(44, canvasWidth * .28);
+      const rightInset = Math.max(44, canvasWidth * .34);
+      let target = next;
+      if (center < next + leftInset) target = center - leftInset;
+      if (center > next + canvasWidth - rightInset) target = center - canvasWidth + rightInset;
+      target = clamp(target, 0, maximum);
+      if (!running) next = target;
+      else if (seconds > 0) {
+        const alpha = typeof smoothingAlpha === "function" ? smoothingAlpha(.22, seconds) : 1 - Math.pow(.78, seconds * 60);
+        next += (target - next) * clamp(alpha, 0, 1);
+      }
+    }
+    if (autoScroll && seconds > 0) next += Math.max(0, finite(scrollSpeed, 0)) * Math.max(0, seconds);
+    next = clamp(next, 0, maximum);
+    return { cameraX: next, actorPush: autoScroll ? Math.max(0, next - previous) : 0 };
+  }
+  function screenX(x, cameraX) { return Math.round(finite(x, 0) - finite(cameraX, 0)); }
+  function worldX(x, cameraX) { return Math.round(finite(x, 0) + finite(cameraX, 0)); }
+  return { dimensions, worldWidth, clampCamera, updateCamera, screenX, worldX };
+})();
+const PIECES = (function createPlayComponentMotion(NAVIGATION, PLATFORM) {
+  function bounded(value, fallback, lo, hi) {
+    const n = Number(value);
+    return Math.max(lo, Math.min(Number.isFinite(n) ? n : fallback, hi));
+  }
+  function settings(source = {}, frameCount = 1000) {
+    return {
+      componentPatrolRange: bounded(source.componentPatrolRange, 0, 0, 1024),
+      componentPatrolSpeed: bounded(source.componentPatrolSpeed, 0, 0, 240),
+      componentBobHeight: bounded(source.componentBobHeight, 0, 0, 24),
+      componentAltFrame: source.componentAltFrame == null || source.componentAltFrame === "" ? null : Math.floor(bounded(source.componentAltFrame, 0, 0, 999)) < frameCount ? Math.floor(bounded(source.componentAltFrame, 0, 0, 999)) : null,
+      componentFrameTicks: Math.floor(bounded(source.componentFrameTicks, 12, 2, 120)),
+      componentBehavior: ["patrol", "chase", "guard", "wander", "sentry"].includes(source.componentBehavior) ? source.componentBehavior : "patrol",
+      componentAggroRange: bounded(source.componentAggroRange, 180, 16, 1024),
+      componentAvoidObstacles: source.componentAvoidObstacles === true,
+      componentPlatformJump: source.componentPlatformJump === true
+    };
+  }
+  const memory = new WeakMap();
+  function reset(prop) { memory.delete(prop); }
+  function position(prop = {}, tick = 0, worldWidth = Infinity, context = {}) {
+    const x = Number(prop.x) || 0, y = Number(prop.y) || 0;
+    const config = settings(prop);
+    const { componentPatrolRange: range, componentPatrolSpeed: speed, componentBobHeight: bob } = config;
+    const step = Math.max(0, Math.floor(Number(tick) || 0));
+    const seconds = step / 60;
+    let offset = 0, facing = 1;
+    let adjustedY = y;
+    if (config.componentBehavior === "sentry") {
+      offset = 0;
+    } else if (config.componentPlatformJump && config.componentAvoidObstacles &&
+      (config.componentBehavior === "chase" || config.componentBehavior === "guard") && context.navigation) {
+      let current=memory.get(prop);
+      if(!current || step<current.tick || current.x0!==x || current.y0!==y || !current.platform) {
+        current={...PLATFORM.create(x,y),x0:x,y0:y,platform:true};memory.set(prop,current);
+      }
+      const targetX=Number(context.actorX),targetY=Number(context.actorY);
+      const seen=Number.isFinite(targetX)&&Number.isFinite(targetY)&&
+        Math.hypot(targetX-current.x,targetY-current.y)<=config.componentAggroRange;
+      const destination=seen?Math.max(x-range,Math.min(x+range,targetX)):
+        config.componentBehavior==="guard"?x:current.x;
+      const nav={...context.navigation,minX:Math.max(0,x-range),maxX:Math.min(worldWidth,x+range)};
+      for(let t=current.tick;t<step && t<current.tick+240;t++)
+        PLATFORM.tick(current,destination,{speed},nav);
+      current.tick=step;offset=current.x-x;adjustedY=current.y;facing=current.facing;
+    } else if (config.componentAvoidObstacles &&
+        (config.componentBehavior === "chase" || config.componentBehavior === "guard") && context.navigation) {
+      let current=memory.get(prop);
+      if (!current || step<current.tick || current.x0!==x || current.y0!==y) {
+        current={x0:x,y0:y,x,y,tick:0,facing:1,path:[],targetKey:"",nextRoute:0};
+        memory.set(prop,current);
+      }
+      const targetX=Number(context.actorX),targetY=Number(context.actorY);
+      const seen=Number.isFinite(targetX)&&Number.isFinite(targetY)&&
+        Math.hypot(targetX-current.x,targetY-current.y)<=config.componentAggroRange;
+      const destination=seen ? {
+        x:Math.max(x-range,Math.min(x+range,targetX)),y:targetY
+      } : config.componentBehavior==="guard" ? {x,y} : {x:current.x,y:current.y};
+      const destinationKey=`${Math.floor(destination.x/20)},${Math.floor(destination.y/20)}`;
+      if (destinationKey!==current.targetKey || step>=current.nextRoute) {
+        current.path=NAVIGATION.route({x:current.x,y:current.y},destination,{
+          ...context.navigation,minX:Math.max(0,x-range),maxX:Math.min(worldWidth,x+range)});
+        current.targetKey=destinationKey;current.nextRoute=step+15;
+      }
+      let movement=speed*Math.min(8,Math.max(0,step-current.tick))/60;
+      while (movement>.00001 && current.path.length) {
+        const point=current.path[0],dx=point.x-current.x,dy=point.y-current.y,dist=Math.hypot(dx,dy);
+        if(dist<=movement){current.x=point.x;current.y=point.y;movement-=dist;current.path.shift();}
+        else{current.x+=dx/dist*movement;current.y+=dy/dist*movement;movement=0;}
+        if(dx)current.facing=Math.sign(dx);
+      }
+      current.tick=step;offset=current.x-x;adjustedY=current.y;facing=current.facing;
+    } else if (config.componentBehavior === "chase" || config.componentBehavior === "guard") {
+      let current = memory.get(prop);
+      if (!current || step < current.tick || step === 0 || current.x0 !== x) {
+        current = { x0:x, x, tick:step, facing:1 };
+        memory.set(prop, current);
+      }
+      if (step > current.tick) {
+        const target = Number(context.actorX);
+        const targetY = Number(context.actorY);
+        const nearby = Number.isFinite(target) && Math.abs(target - current.x) <= config.componentAggroRange &&
+          (!Number.isFinite(targetY) || Math.abs(targetY - y) <= config.componentAggroRange);
+        const destination = nearby ? Math.max(x - range, Math.min(x + range, target)) :
+          config.componentBehavior === "guard" ? x : current.x;
+        const delta = destination - current.x;
+        const move = Math.min(Math.abs(delta), speed * Math.min(30, step - current.tick) / 60);
+        if (move > 0) { current.facing = Math.sign(delta); current.x += Math.sign(delta) * move; }
+        current.tick = step;
+      }
+      offset = current.x - x;
+      facing = current.facing;
+    } else if (range > 0 && speed > 0) {
+      const distance = seconds * speed % (range * 2);
+      if (config.componentBehavior === "wander") {
+        const period = Math.max(1, range * 2);
+        const seed = String(prop.nodeTriggerId || prop.componentItem || "wander").split("")
+          .reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 17);
+        const cycle = Math.floor(seconds * speed / period);
+        const reverse = ((cycle + seed) & 1) !== 0;
+        offset = (reverse ? -1 : 1) * (range - Math.abs(distance - range));
+        facing = reverse ? -1 : 1;
+      } else {
+        offset = range - Math.abs(distance - range);
+        facing = seconds * speed % (range * 2) > range ? -1 : 1;
+      }
+    }
+    const maxX = Number.isFinite(worldWidth) ? Math.max(0, worldWidth - 1) : Infinity;
+    return { x: Math.max(0, Math.min(x + offset, maxX)),
+      y: adjustedY - (bob ? bob * (0.5 - 0.5 * Math.cos(seconds * Math.PI * 3)) : 0), facing };
+  }
+  function frame(prop = {}, tick = 0) {
+    const alt = settings(prop).componentAltFrame;
+    return alt !== null && Math.floor(Math.max(0, Number(tick) || 0) / settings(prop).componentFrameTicks) % 2 === 1 ? alt : (Number(prop.frame) || 0);
+  }
+  return { settings, position, frame, reset };
+})((function createPlayComponentNavigation() {
+  function route(start, goal, options = {}) {
+    const tile = 20;
+    const width=Math.max(1,Math.min(20000,Number(options.width)||800));
+    const height=Math.max(1,Math.min(4000,Number(options.height)||500));
+    const minX=Math.max(0,Number(options.minX)||0),maxX=Math.min(width,Number(options.maxX)||width);
+    const blocked=Array.isArray(options.obstacles) ? options.obstacles.slice(0,128) : [];
+    const at=(p)=>({x:Math.floor(p.x/tile),y:Math.floor(p.y/tile)});
+    const begin=at(start),end=at(goal),key=(x,y)=>`${x},${y}`;
+    const available=(x,y)=>{
+      const px=x*tile+tile/2,py=y*tile+tile/2;
+      if(px<minX || px>maxX || py<0 || py>=height) return false;
+      return !blocked.some(b=>px>Number(b.x)-8 && px<Number(b.x)+Number(b.w)+8 &&
+        py>Number(b.y)-8 && py<Number(b.y)+Number(b.h)+8);
+    };
+    if(!available(begin.x,begin.y) || !available(end.x,end.y))return [];
+    if(key(begin.x,begin.y)===key(end.x,end.y))return [goal];
+    const queue=[{...begin,cost:0,score:Math.abs(end.x-begin.x)+Math.abs(end.y-begin.y)}];
+    const costs=new Map([[key(begin.x,begin.y),0]]),parents=new Map();
+    let examined=0;
+    while(queue.length && examined++<1600){
+      queue.sort((a,b)=>a.score-b.score||a.cost-b.cost||a.y-b.y||a.x-b.x);
+      const node=queue.shift(),id=key(node.x,node.y);
+      if(node.cost!==costs.get(id))continue;
+      if(id===key(end.x,end.y)){
+        const result=[];let trace=id;
+        while(trace!==key(begin.x,begin.y)&&result.length<1600){
+          const [x,y]=trace.split(',').map(Number);result.push({x:x*tile+tile/2,y:y*tile+tile/2});
+          trace=parents.get(trace);if(!trace)return [];
+        }
+        return result.reverse();
+      }
+      for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
+        const x=node.x+dx,y=node.y+dy,neighbor=key(x,y),cost=node.cost+1;
+        if(!available(x,y)||cost>=(costs.get(neighbor)??Infinity))continue;
+        costs.set(neighbor,cost);parents.set(neighbor,id);
+        queue.push({x,y,cost,score:cost+Math.abs(end.x-x)+Math.abs(end.y-y)});
+      }
+    }
+    return [];
+  }
+  return {route};
+})(),(function createPlayPlatformNavigation(){
+  const rect=(x,y,w,h)=>({x,y,w,h});
+  const overlaps=(a,b)=>a.x < b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+  function tick(state,goalX,settings={},navigation={}) {
+    const w=Math.max(2,Number(navigation.bodyW)||16),h=Math.max(2,Number(navigation.bodyH)||24);
+    const floor=Math.max(4,Number(navigation.groundY)||Number(navigation.height)||360);
+    const obstacles=Array.isArray(navigation.obstacles)?navigation.obstacles.slice(0,128):[];
+    const speed=Math.max(0,Number(settings.speed)||0),gravity=780,jumpSpeed=380;
+    const left=Math.max(0,Number(navigation.minX)||0),right=Math.max(left,Math.min(Number(navigation.maxX)||Infinity,Number(navigation.width)||Infinity)-w);
+    const direction=Math.sign(goalX-state.x);
+    state.facing=direction||state.facing||1;
+    const body=()=>rect(state.x,state.y,w,h);
+    const touching=box=>obstacles.some(o=>overlaps(box,o));
+    const step=1/60;
+    const foot=state.y+h;
+    const groundedOnPlatform=obstacles.some(o=>Math.abs(foot-o.y)<1.5 && state.x+w>o.x && state.x<o.x+o.w);
+    const grounded=Math.abs(foot-floor)<1.5||groundedOnPlatform;
+    if(grounded && state.vy>=0){state.vy=0;state.grounded=true;}
+    else state.grounded=false;
+    if(direction && state.grounded && speed) {
+      const ahead=obstacles.find(o=>{
+        const gap=direction>0?o.x-(state.x+w):state.x-(o.x+o.w);
+        const height=foot-o.y;
+        return gap>=-1 && gap<=Math.max(18,speed*.35) && height>2 && height<jumpSpeed*jumpSpeed/(2*gravity)-7 &&
+          o.y+o.h>state.y+3;
+      });
+      if(ahead){state.vy=-jumpSpeed;state.grounded=false;state.jumps=(state.jumps||0)+1;}
+    }
+    const dx=direction*Math.min(Math.abs(goalX-state.x),speed*step);
+    const nextX=Math.max(left,Math.min(right,state.x+dx));
+    if(!touching(rect(nextX,state.y,w,h)))state.x=nextX;
+    else state.blocked=(state.blocked||0)+1;
+    const previousY=state.y,previousFoot=previousY+h;
+    state.vy+=gravity*step;
+    let nextY=Math.min(floor-h,state.y+state.vy*step);
+    if(state.vy>=0){
+      const land=obstacles.filter(o=>state.x+w>o.x&&state.x<o.x+o.w && previousFoot<=o.y+1 && nextY+h>=o.y)
+        .sort((a,b)=>a.y-b.y)[0];
+      if(land){nextY=land.y-h;state.vy=0;state.grounded=true;}
+      if(nextY===floor-h){state.vy=0;state.grounded=true;}
+    }else if(touching(rect(state.x,nextY,w,h))){nextY=previousY;state.vy=0;}
+    state.y=nextY;
+    return state;
+  }
+  function create(x,y){return {x,y,vy:0,tick:0,facing:1,grounded:false,jumps:0,blocked:0};}
+  return {create,tick};
+})());
+const PIECE_CONTEXT = (function createPlayComponentObstacles(){
+  function context(props,active,dimensions,worldWidth,canvasHeight,groundY,open){
+    if(!active?.componentAvoidObstacles)return {};
+    const size=dimensions(active), obstacles=[];
+    for(const prop of props||[]){
+      if(prop===active||prop.solid===false||prop.componentKind||open(prop))continue;
+      const metrics=dimensions(prop);
+      obstacles.push({x:Number(prop.x)||0,y:Number(prop.y)||0,
+        w:Math.max(1,Number(metrics?.w)||1),h:Math.max(1,Number(metrics?.h)||1)});
+      if(obstacles.length>=128)break;
+    }
+    return {navigation:{width:worldWidth,height:canvasHeight,groundY,
+      bodyW:Math.max(2,Number(size?.w)||16),bodyH:Math.max(2,Number(size?.h)||24),obstacles}};
+  }
+  return {context};
+})();
+const RULES = (function createPlayRuleRuntime() {
+  const MAX_INVENTORY = 64;
+
+  function text(value) {
+    return String(value == null ? "" : value);
+  }
+
+  function cleanItem(value) {
+    return text(value).trim().slice(0, 40);
+  }
+
+  function variableName(value, fallback = "score") {
+    const candidate = text(value).trim().slice(0, 32);
+    return candidate && !["__proto__", "prototype", "constructor"].includes(candidate) ? candidate : fallback;
+  }
+
+  function copyState(state = {}) {
+    const variables = state.variables && typeof state.variables === "object" && !Array.isArray(state.variables) ? { ...state.variables } : {};
+    const inventory = Array.isArray(state.inventory)
+      ? [...new Set(state.inventory.map(cleanItem).filter(Boolean))].slice(0, MAX_INVENTORY)
+      : [];
+    return { variables, inventory };
+  }
+
+  function compareNumbers(left, operator, right) {
+    if (operator === "=") return left === right;
+    if (operator === "!=") return left !== right;
+    if (operator === "<") return left < right;
+    if (operator === "<=") return left <= right;
+    if (operator === ">") return left > right;
+    return left >= right;
+  }
+
+  function boundedMath(value) {
+    if (!Number.isFinite(value)) return 0;
+    return Math.round(Math.max(-1000000000, Math.min(1000000000, value)) * 10000) / 10000;
+  }
+
+  function calculate(previous, operation, operand) {
+    const left = Number.isFinite(Number(previous)) ? Number(previous) : 0;
+    const right = Number.isFinite(Number(operand)) ? Number(operand) : 0;
+    if (operation === "subtract") return boundedMath(left - right);
+    if (operation === "multiply") return boundedMath(left * right);
+    if (operation === "divide") return right === 0 ? boundedMath(left) : boundedMath(left / right);
+    if (operation === "modulo") return right === 0 ? boundedMath(left) : boundedMath(left % right);
+    if (operation === "set") return boundedMath(right);
+    return boundedMath(left + right);
+  }
+
+  function snapshot(state) {
+    return { variables: { ...state.variables }, inventory: [...state.inventory] };
+  }
+
+  function evaluateNode(node, state = {}, options = {}) {
+    if (!node || typeof node !== "object") return null;
+    const runtime = copyState(state);
+    const before = snapshot(runtime);
+    const data = node.data && typeof node.data === "object" ? node.data : {};
+    let nextId = text(node.next);
+    let continuationId = "";
+    let delayMs = 0;
+    let predicate = null;
+    const effects = [];
+
+    if (node.type === "actionMessage") {
+      effects.push({ type: "message", textLine: Number(data.textLine), message: text(data.message || node.name || "Message") });
+      if (nextId) delayMs = 1100;
+    }
+    if (node.type === "actionDialogue") {
+      continuationId = nextId;
+      nextId = "";
+      effects.push({ type: "dialogue", line: Math.max(0, Number(data.line) || 0), continuationId });
+    }
+    if (node.type === "actionCheckpoint") effects.push({ type: "checkpoint" });
+    if (node.type === "actionMoveActor") effects.push({ type: "moveActor", dx: Number(data.dx) || 0, dy: Number(data.dy) || 0 });
+    if (node.type === "actionFinish") {
+      effects.push({ type: "finish", message: text(data.message || "Finished.") });
+      nextId = "";
+    }
+    if (node.type === "actionAddItem") {
+      const item = cleanItem(data.item);
+      if (item && !runtime.inventory.includes(item) && runtime.inventory.length < MAX_INVENTORY) runtime.inventory.push(item);
+    }
+    if (node.type === "actionRemoveItem") {
+      const item = cleanItem(data.item);
+      runtime.inventory = runtime.inventory.filter(entry => entry !== item);
+    }
+    if (node.type === "actionScene") {
+      nextId = "";
+      effects.push({ type: "scene", sceneId: text(data.sceneId) });
+    }
+    if (node.type === "actionPlaySound") effects.push({ type: "playSound", assetId: text(data.audioAssetId), volume: Number(data.audioVolume), loop: data.audioLoop === true });
+    if (node.type === "actionStopSound") effects.push({ type: "stopSound", scope: ["all", "music", "sfx"].includes(data.audioStopScope) ? data.audioStopScope : "all" });
+    if (node.type === "actionSetVariable") {
+      const key = variableName(data.variable, "flag");
+      runtime.variables[key] = text(data.value == null ? "true" : data.value);
+    }
+    if (node.type === "actionChangeNumber") {
+      const key = variableName(data.variable);
+      const previous = Number(runtime.variables[key]) || 0;
+      runtime.variables[key] = String(calculate(previous, "add", data.amount));
+    }
+    if (node.type === "actionMathNumber") {
+      const key = variableName(data.variable);
+      const operation = ["set", "add", "subtract", "multiply", "divide", "modulo"].includes(data.mathOperation) ? data.mathOperation : "add";
+      const operand = Math.max(-1000000, Math.min(1000000, Number(data.operand) || 0));
+      const previous = Number(runtime.variables[key]) || 0;
+      runtime.variables[key] = String(calculate(previous, operation, operand));
+    }
+    if (node.type === "actionRollNumber") {
+      const key = variableName(data.variable, "roll");
+      const first = Math.max(1, Math.min(1000, Math.round(Number(data.rollMin) || 1)));
+      const last = Math.max(1, Math.min(1000, Math.round(Number(data.rollMax) || 6)));
+      const low = Math.min(first, last), high = Math.max(first, last);
+      const source = typeof options.random === "function" ? options.random() : Math.random();
+      const chance = Number.isFinite(source) ? Math.max(0, Math.min(0.999999999999, source)) : 0;
+      runtime.variables[key] = String(low + Math.floor(chance * (high - low + 1)));
+    }
+    if (node.type === "logicVariable") {
+      const key = variableName(data.variable, "flag");
+      const actual = text(runtime.variables[key]);
+      const expected = text(data.equals == null ? "true" : data.equals);
+      const matched = actual === expected;
+      nextId = matched ? text(node.next) : text(node.alt);
+      predicate = { kind: "value", variable: key, actual, operator: "=", expected, matched, route: matched ? "Then" : "Else" };
+    }
+    if (node.type === "logicHasItem") {
+      const item = cleanItem(data.item);
+      const matched = runtime.inventory.includes(item);
+      nextId = matched ? text(node.next) : text(node.alt);
+      predicate = { kind: "membership", item, matched, route: matched ? "Then" : "Else" };
+    }
+    if (node.type === "logicCompareNumber") {
+      const key = variableName(data.variable);
+      const actual = Number(runtime.variables[key]) || 0;
+      const operator = ["=", "!=", "<", "<=", ">", ">="].includes(data.operator) ? data.operator : ">=";
+      const expected = Number(data.compare) || 0;
+      const matched = compareNumbers(actual, operator, expected);
+      nextId = matched ? text(node.next) : text(node.alt);
+      predicate = { kind: "number", variable: key, actual, operator, expected, matched, route: matched ? "Then" : "Else" };
+    }
+
+    return {
+      nodeId: text(node.id),
+      nodeType: text(node.type),
+      state: runtime,
+      before,
+      after: snapshot(runtime),
+      nextId,
+      continuationId,
+      delayMs,
+      effects,
+      predicate
+    };
+  }
+
+  function eventMatches(node, type, payload = {}, currentSceneId = "") {
+    if (!node || typeof node !== "object") return false;
+    const data = node.data && typeof node.data === "object" ? node.data : {};
+    const sceneId = text(currentSceneId || payload.sceneId);
+    if (type === "sceneStart") return node.type === "eventStart" && (!data.sceneId || text(data.sceneId) === text(payload.sceneId));
+    if (type === "triggerEnter") {
+      const choices = new Set(["any", payload.name, payload.id, ...(Array.isArray(payload.ids) ? payload.ids : [])].map(text));
+      return node.type === "eventTrigger" && (!data.sceneId || text(data.sceneId) === sceneId) && choices.has(text(data.trigger || "any"));
+    }
+    if (type === "characterInteract") {
+      const choices = new Set(["any", payload.name, payload.id].map(text));
+      return node.type === "eventInteract" && (!data.sceneId || text(data.sceneId) === sceneId) && choices.has(text(data.character || "any"));
+    }
+    return false;
+  }
+
+  const MAX_RULE_STEPS = 40;
+  function analyzeGraph(nodes = []) {
+    if (!Array.isArray(nodes)) return [{ id: "", kind: "invalid", message: "Rule graph must contain a list of nodes." }];
+    const issues = [];
+    const byId = new Map();
+    for (const node of nodes) {
+      const id = text(node?.id);
+      if (!id) { issues.push({ id: "", kind: "invalid", message: "A rule has no ID." }); continue; }
+      if (byId.has(id)) issues.push({ id, kind: "duplicate", message: `Rule ID ${id} is duplicated.` });
+      else byId.set(id, node);
+    }
+    for (const [id, node] of byId) {
+      for (const route of ["next", "alt"]) {
+        const target = text(node?.[route]);
+        if (target && !byId.has(target)) issues.push({ id, kind: "dangling", message: `${route === "alt" ? "Else" : "Next/Then"} connection points to missing rule ${target}.` });
+      }
+    }
+    const visiting = new Set(), visited = new Set(), cyclic = new Set();
+    function walk(id) {
+      if (visiting.has(id)) { cyclic.add(id); return; }
+      if (visited.has(id) || !byId.has(id)) return;
+      visiting.add(id);
+      const node = byId.get(id);
+      for (const route of ["next", "alt"]) {
+        const target = text(node?.[route]);
+        if (visiting.has(target)) { cyclic.add(id); cyclic.add(target); }
+        if (target) walk(target);
+      }
+      visiting.delete(id);
+      visited.add(id);
+    }
+    for (const id of byId.keys()) walk(id);
+    for (const id of cyclic) issues.push({ id, kind: "cycle", message: "This path contains a rule cycle; play execution stops when it revisits a rule." });
+    if (byId.size > 100) issues.push({ id: "", kind: "limit", message: "The rule editor supports at most 100 rules." });
+    return issues;
+  }
+  function createRuleQueue() {
+    let pending = [];
+    let sequence = 0;
+    const MAX_PENDING = 512;
+    function schedule(id, seen, generation, delayMs, tick) {
+      if (!id || pending.length >= MAX_PENDING) return false;
+      const ticks = Math.max(0, Math.ceil(Math.max(0, Number(delayMs) || 0) * 60 / 1000));
+      pending.push({ id: text(id), seen: [...seen].map(text), generation, due: Math.floor(Number(tick) || 0) + ticks, sequence: sequence++ });
+      return true;
+    }
+    function takeReady(tick, generation) {
+      const ready = [], future = [];
+      for (const entry of pending) {
+        if (entry.generation !== generation) continue;
+        if (entry.due <= tick) ready.push(entry);
+        else future.push(entry);
+      }
+      pending = future;
+      ready.sort((a, b) => a.due - b.due || a.sequence - b.sequence);
+      return ready;
+    }
+    function clear() { pending = []; }
+    function size() { return pending.length; }
+    function snapshot(tick, generation) {
+      return pending.filter(entry => entry.generation === generation).map(entry => ({
+        id:entry.id, seen:entry.seen.slice(), remaining:Math.max(0, entry.due - tick), sequence:entry.sequence
+      }));
+    }
+    function restore(entries, tick, generation) {
+      clear();
+      if (!Array.isArray(entries)) return;
+      for (const entry of entries.slice(0, MAX_PENDING)) {
+        if (!entry || typeof entry.id !== "string" || !entry.id || !Array.isArray(entry.seen)) continue;
+        const remaining = Math.max(0, Math.min(36000, Math.floor(Number(entry.remaining) || 0)));
+        pending.push({ id:entry.id.slice(0, 96), seen:entry.seen.slice(0, 100).map(text),
+          generation, due:Math.floor(Number(tick) || 0) + remaining, sequence:sequence++ });
+      }
+    }
+    return { schedule, takeReady, clear, size, snapshot, restore };
+  }
+
+  function createSeededRandom(seed = 1337) {
+    let value = Number.isFinite(Number(seed)) ? (Math.trunc(Number(seed)) >>> 0) : 1337;
+    const random = () => {
+      value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+      return value / 4294967296;
+    };
+    random.getState = () => value;
+    random.setState = next => { if (Number.isInteger(next)) value = next >>> 0; };
+    return random;
+  }
+
+  function replayGraph(nodes = [], startId = "", state = {}, seed = 1337, maxSteps = MAX_RULE_STEPS) {
+    const byId = new Map((Array.isArray(nodes) ? nodes : []).filter(Boolean).map(node => [text(node.id), node]));
+    const random = createSeededRandom(seed);
+    const seen = new Set();
+    const trace = [];
+    let nextId = text(startId);
+    let current = copyState(state);
+    let stopReason = "complete";
+    const limit = Math.max(1, Math.min(MAX_RULE_STEPS, Number.isFinite(Number(maxSteps)) ? Math.floor(Number(maxSteps)) : MAX_RULE_STEPS));
+    while (nextId) {
+      if (!byId.has(nextId)) { stopReason = "missing"; break; }
+      if (seen.has(nextId)) { stopReason = "cycle"; break; }
+      if (trace.length >= limit) { stopReason = "step-limit"; break; }
+      seen.add(nextId);
+      const result = evaluateNode(byId.get(nextId), current, { random });
+      trace.push({ nodeId: result.nodeId, nodeType: result.nodeType, before: result.before,
+        after: result.after, predicate: result.predicate, effects: result.effects, nextId: result.nextId,
+        continuationId: result.continuationId, delayMs: result.delayMs });
+      current = result.state;
+      if (result.continuationId) { stopReason = "dialogue"; break; }
+      if (result.effects.some(effect => effect.type === "scene")) { stopReason = "scene-transition"; break; }
+      if (result.effects.some(effect => effect.type === "finish")) { stopReason = "finish"; break; }
+      nextId = result.nextId;
+    }
+    return { seed: Number(seed), trace, state: snapshot(current), stopReason, nextId };
+  }
+
+  function lintGraph(nodes = [], options = {}) {
+    if (!Array.isArray(nodes)) return [{ id: "", kind: "invalid", severity: "error", message: "Rule graph is not an array." }];
+    const issues = [];
+    const byId = new Map(nodes.filter(node => node && node.id).map(node => [text(node.id), node]));
+    const roots = nodes.filter(node => ["eventStart", "eventTrigger", "eventInteract"].includes(node?.type));
+    const initial = new Set(Object.keys(options.initialVariables || {}));
+    const sceneIds = options.sceneIds ? new Set(options.sceneIds.map(text)) : null;
+    const outgoing = node => [text(node?.next), ...(node?.type?.startsWith("logic") ? [text(node?.alt)] : [])].filter(id => byId.has(id));
+    const reachable = new Set();
+    const entries = new Map();
+    const pending = roots.map(node => [text(node.id), new Set(initial)]);
+    let attempts = 0;
+    while (pending.length && attempts++ < 20000) {
+      const [id, values] = pending.shift();
+      const node = byId.get(id);
+      if (!node) continue;
+      const previous = entries.get(id);
+      if (previous && [...previous].every(name => values.has(name))) continue;
+      const accepted = previous ? new Set([...previous].filter(name => values.has(name))) : new Set(values);
+      entries.set(id, accepted);
+      reachable.add(id);
+      const nextValues = new Set(accepted);
+      if (["actionSetVariable", "actionChangeNumber", "actionMathNumber", "actionRollNumber"].includes(node.type)) nextValues.add(variableName(node?.data?.variable, node.type === "actionSetVariable" ? "flag" : node.type === "actionRollNumber" ? "roll" : "score"));
+      for (const target of outgoing(node)) pending.push([target, nextValues]);
+    }
+    for (const node of nodes) {
+      if (!node || !node.id) continue;
+      const data = node.data || {};
+      const id = text(node.id);
+      if (roots.length && !reachable.has(id) && !roots.includes(node)) issues.push({ id, kind: "unreachable", severity: "warning", message: "Rule is unreachable from every start event." });
+      if (["logicVariable", "logicHasItem", "logicCompareNumber"].includes(node.type)) {
+        if (!node.next) issues.push({ id, kind: "missing-then", severity: "error", message: "Decision is missing its Then connection." });
+        if (!node.alt) issues.push({ id, kind: "missing-else", severity: "error", message: "Decision is missing its Else connection." });
+      }
+      if (["logicVariable", "logicCompareNumber"].includes(node.type) && reachable.has(id)) {
+        const key = variableName(data.variable, node.type === "logicVariable" ? "flag" : "score");
+        if (!entries.get(id)?.has(key)) issues.push({ id, kind: "possibly-uninitialized", severity: "warning", message: `Variable ${key} is not initialized on every route to this check.` });
+      }
+      if (node.type === "actionMathNumber") {
+        if (!Number.isFinite(Number(data.operand)) || String(data.operand ?? "").trim() === "") issues.push({ id, kind: "invalid-number", severity: "error", message: "Arithmetic operand must be a finite number." });
+        else if (["divide", "modulo"].includes(data.mathOperation) && Number(data.operand) === 0) issues.push({ id, kind: "divide-zero", severity: "error", message: "Division or modulo by zero leaves the old value unchanged; choose a nonzero operand." });
+      }
+      if (node.type === "logicCompareNumber" && (!Number.isFinite(Number(data.compare)) || String(data.compare ?? "").trim() === "")) issues.push({ id, kind: "invalid-comparison", severity: "error", message: "Comparison target must be a finite number." });
+      if (sceneIds && node.type === "actionScene" && !sceneIds.has(text(data.sceneId))) issues.push({ id, kind: "invalid-scene", severity: "error", message: "Scene transition points to a missing scene." });
+    }
+    return issues;
+  }
+
+  return { MAX_INVENTORY, MAX_RULE_STEPS, compareNumbers, calculate, copyState, evaluateNode, eventMatches, variableName, analyzeGraph, lintGraph, createSeededRandom, replayGraph, createRuleQueue };
+})();
+const VOXEL = (function createRuntime(GEOMETRY) {
+    const imageCache = new WeakMap();
+    const normalizedAssets = new WeakSet();
+    const LIMIT = 24000;
+    const MAX_VARIANTS = 18;
+    function clamp(value, fallback, min, max) {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.max(min, Math.min(Math.floor(n), max)) : fallback;
+    }
+    function normalizeAsset(raw = {}, index = 0) {
+      if (raw && typeof raw === "object" && normalizedAssets.has(raw)) return raw;
+      const width = clamp(raw.width, 32, 1, 512);
+      const height = clamp(raw.height, 32, 1, 512);
+      const depth = clamp(raw.depth, 32, 1, 512);
+      const seen = new Set();
+      const cubes = [];
+      for (const cube of Array.isArray(raw.cubes) ? raw.cubes.slice(0, LIMIT) : []) {
+        if (!cube || !/^#[0-9a-f]{6}$/i.test(String(cube.color || ""))) continue;
+        const x = Number(cube.x), y = Number(cube.y), z = Number(cube.z);
+        if (![x, y, z].every(Number.isInteger) || x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= depth) continue;
+        const key = `${x},${y},${z}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        cubes.push({ x, y, z, color: String(cube.color).toLowerCase() });
+      }
+      const poses = (Array.isArray(raw.poses) ? raw.poses : []).slice(0, 24).map((pose, poseIndex) => {
+        const frameSeen = new Set();
+        const frameCubes = [];
+        for (const cube of Array.isArray(pose?.cubes) ? pose.cubes.slice(0, LIMIT) : []) {
+          if (!cube || !/^#[0-9a-f]{6}$/i.test(String(cube.color || ""))) continue;
+          const x = Number(cube.x), y = Number(cube.y), z = Number(cube.z);
+          if (![x, y, z].every(Number.isInteger) || x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= depth) continue;
+          const key = `${x},${y},${z}`;
+          if (frameSeen.has(key)) continue;
+          frameSeen.add(key);
+          frameCubes.push({ x, y, z, color: String(cube.color).toLowerCase() });
+        }
+        return { id: String(pose?.id || `pose-${poseIndex + 1}`).replace(/[^a-z0-9_-]/gi, "-").slice(0, 48), name: String(pose?.name || `Pose ${poseIndex + 1}`).slice(0, 48), cubes: frameCubes };
+      }).filter(pose => pose.cubes.length);
+      const normalized = {
+        id: String(raw.id || `voxel-${index + 1}`).replace(/[^a-z0-9_-]/gi, "-").slice(0, 48) || `voxel-${index + 1}`,
+        name: String(raw.name || `Voxel ${index + 1}`).slice(0, 48),
+        width, height, depth, cubes, poses, detailStep: clamp(raw.detailStep, 1, 1, 512), rig: GEOMETRY.normalizeRig(raw.rig)
+      };
+      normalizedAssets.add(normalized);
+      return normalized;
+    }
+    // Animation compatibility
+    function selectActorPose(settings, poseField, tick = 0) {
+      const base = String(settings?.[poseField] || "").slice(0, 48);
+      const clipField = poseField === "voxelIdlePoseId" ? "voxelIdlePoseClip" : poseField === "voxelWalkPoseId" ? "voxelWalkPoseClip" : "";
+      const entries = clipField ? String(settings?.[clipField] || "").split(",").slice(0, 12).map(v => v.trim()).filter(v => /^[a-z0-9_-]{1,48}$/i.test(v)) : [];
+      if (!entries.length) return base;
+      const ticks = clamp(settings?.voxelPoseClipTicks, 8, 2, 60);
+      return entries[Math.floor(Math.max(0, Number(tick) || 0) / ticks) % entries.length];
+    }
+    function quarterTurn(value) { return ((Math.round(Number(value) || 0) % 4) + 4) % 4; }
+    function rotatedCubes(asset, yaw, poseId = "") {
+      const turn = quarterTurn(yaw);
+      const source = (asset.poses || []).find(pose => pose.id === poseId)?.cubes || asset.cubes;
+      const w = Number(asset.width) || 1, d = Number(asset.depth) || 1;
+      const out = (source || []).map(cube => {
+        const { x, y, z } = cube;
+        if (turn === 1) return { ...cube, x: d - z - 1, z: x };
+        if (turn === 2) return { ...cube, x: w - x - 1, z: d - z - 1 };
+        if (turn === 3) return { ...cube, x: z, z: w - x - 1 };
+        return cube;
+      });
+      return out.sort((a, b) => (a.x + a.z + a.y) - (b.x + b.z + b.y) || a.y - b.y || a.z - b.z || a.x - b.x);
+    }
+    function shade(hex, factor) {
+      const n = parseInt(String(hex).slice(1), 16);
+      const parts = [n >> 16 & 255, n >> 8 & 255, n & 255];
+      return `rgb(${parts.map(v => Math.max(0, Math.min(255, Math.round(v * factor)))).join(",")})`;
+    }
+    function createCanvas(asset, yaw = 0, doc = typeof document !== "undefined" ? document : null, poseId = "", detail = "object") {
+      if (!doc || typeof doc.createElement !== "function") return null;
+      const cubes = rotatedCubes(asset, yaw, poseId);
+      const canvas = doc.createElement("canvas");
+      if (!cubes.length) { canvas.width = canvas.height = 1; return canvas; }
+      // Image bounds
+      let minCellX = Infinity, minCellY = Infinity, minCellZ = Infinity;
+      let maxCellX = -Infinity, maxCellY = -Infinity, maxCellZ = -Infinity;
+      const occupied = new Set();
+      for (const cube of cubes) {
+        minCellX = Math.min(minCellX, cube.x); maxCellX = Math.max(maxCellX, cube.x + 1);
+        minCellY = Math.min(minCellY, cube.y); maxCellY = Math.max(maxCellY, cube.y + 1);
+        minCellZ = Math.min(minCellZ, cube.z); maxCellZ = Math.max(maxCellZ, cube.z + 1);
+        occupied.add(`${cube.x},${cube.y},${cube.z}`);
+      }
+      const iso = (x, y, z) => ({ x: (x - z) * 2, y: x + z - y * 2 });
+      const corners = [];
+      for (const x of [minCellX, maxCellX]) for (const y of [minCellY, maxCellY]) for (const z of [minCellZ, maxCellZ]) corners.push(iso(x, y, z));
+      const minX = Math.min(...corners.map(corner => corner.x));
+      const maxX = Math.max(...corners.map(corner => corner.x));
+      const minY = Math.min(...corners.map(corner => corner.y));
+      const maxY = Math.max(...corners.map(corner => corner.y));
+      const width = Math.max(1, Math.ceil(maxX - minX + 2));
+      const height = Math.max(1, Math.ceil(maxY - minY + 2));
+      // Render quality
+      const limit = detail === "background" ? 384 : 128;
+      const factor = Math.min(1, limit / Math.max(width, height));
+      canvas.width = Math.max(1, Math.ceil(width * factor));
+      canvas.height = Math.max(1, Math.ceil(height * factor));
+      const ctx = canvas.getContext("2d", { alpha: true });
+      if (!ctx) return canvas;
+      ctx.scale(factor, factor);
+      ctx.translate(1 - minX, 1 - minY);
+      const colors = new Map();
+      const color = (hex, brightness) => {
+        const key = `${hex}:${brightness}`;
+        if (!colors.has(key)) colors.set(key, shade(hex, brightness));
+        return colors.get(key);
+      };
+      const visible = (x, y, z) => !occupied.has(`${x},${y},${z}`);
+      function face(cube, vertices, brightness) {
+        ctx.fillStyle = color(cube.color, brightness);
+        ctx.beginPath();
+        vertices.forEach(([x, y, z], index) => {
+          const point = iso(x, y, z);
+          if (index === 0) ctx.moveTo(point.x, point.y); else ctx.lineTo(point.x, point.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+      }
+      for (const cube of cubes) {
+        const { x, y, z } = cube;
+        if (visible(x, y + 1, z)) face(cube, [[x,y+1,z],[x+1,y+1,z],[x+1,y+1,z+1],[x,y+1,z+1]], 1.12);
+        if (visible(x+1, y, z)) face(cube, [[x+1,y,z],[x+1,y,z+1],[x+1,y+1,z+1],[x+1,y+1,z]], 0.8);
+        if (visible(x, y, z+1)) face(cube, [[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]], 0.65);
+      }
+      return canvas;
+    }
+    function getCanvas(asset, yaw = 0, doc, poseId = "", detail = "object") {
+      if (!asset || !Array.isArray(asset.cubes)) return null;
+      const turn = quarterTurn(yaw);
+      let variants = imageCache.get(asset);
+      if (!variants) { variants = new Map(); imageCache.set(asset, variants); }
+      const key = `${turn}:${poseId}:${detail}`;
+      if (variants.has(key)) {
+        const cached = variants.get(key);
+        variants.delete(key);
+        variants.set(key, cached);
+        return cached;
+      }
+      const result = createCanvas(asset, turn, doc, poseId, detail);
+      variants.set(key, result);
+      if (variants.size > MAX_VARIANTS) variants.delete(variants.keys().next().value);
+      return result;
+    }
+    // Voxel character
+    function actorSprite(assets, settings, actor, tick, doc) {
+      const asset = (assets || []).find(item => item?.id === settings?.voxelActorAssetId);
+      if (!asset || !actor) return null;
+      const moving = actor.moving === true || Math.abs(Number(actor.vx) || 0) > 0.08;
+      const poseField = !actor.grounded ? "voxelJumpPoseId" : moving ? "voxelWalkPoseId" : "voxelIdlePoseId";
+      const pose = selectActorPose(settings, poseField, tick);
+      const yaw = { down: 0, right: 1, up: 2, left: 3 }[actor.direction] ?? 0;
+      const canvas = getCanvas(asset, yaw, doc, pose);
+      if (!canvas || !canvas.width || !canvas.height) return null;
+      const height = Math.max(22, Math.min(130, Math.round((Number(settings?.voxelWorld?.cellSize) || 38) * 1.65)));
+      return { canvas, sx: 0, sy: 0, sw: canvas.width, sh: canvas.height, w: Math.max(10, Math.round(height * canvas.width / canvas.height)), h: height, flip: false };
+    }
+// Geometry runtime
+    function actorVolume(assets, settings, actor, tick = 0) {
+      const asset = (assets || []).find(item => item?.id === settings?.voxelActorAssetId);
+      if (!asset || !actor) return null;
+      const cubes = GEOMETRY.sample(asset, settings, actor, tick);
+      return cubes.length ? { voxelVolume:true, cubes, assetId:asset.id } : null;
+    }
+    function drawBackdrop(ctx, img, width, height, mode = "cover", camera = 0) {
+      if (!ctx || !img || !img.width || !img.height) return false;
+      const fit = ["cover", "contain", "stretch", "tile"].includes(mode) ? mode : "cover";
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      if (fit === "stretch") ctx.drawImage(img, 0, 0, width, height);
+      else {
+        const ratio = fit === "tile" ? Math.max(width / (img.width * 12), Math.max(1, Math.min(3, width / img.width))) : fit === "contain" ? Math.min(width / img.width, height / img.height) : Math.max(width / img.width, height / img.height);
+        const w = Math.max(1, Math.round(img.width * ratio)), h = Math.max(1, Math.round(img.height * ratio));
+        const y = fit === "tile" ? Math.round(height - h) : Math.round((height - h) / 2);
+        const offset = ((camera * (fit === "tile" ? .12 : .08) % w) + w) % w;
+        const start = (fit === "tile" ? 0 : (width - w) / 2) - offset;
+        for (let x = start - w, draws = 0; x < width && draws < 128; x += w, draws++) ctx.drawImage(img, Math.round(x), y, w, h);
+      }
+      ctx.restore();
+      return true;
+    }
+    function findAsset(assets, prop) {
+      if (!prop?.voxelAssetId) return null;
+      return (assets || []).find(item => item.id === prop.voxelAssetId) || null;
+    }
+    function metrics(assets, prop, doc) {
+      const asset = findAsset(assets, prop);
+      if (!asset) return null;
+      const canvas = getCanvas(asset, prop.voxelYaw, doc, prop.voxelPoseId || "");
+      if (!canvas) return null;
+      const scale = Math.max(0.5, Math.min(Number(prop.scale) || 3, 16));
+      return { canvas, w: Math.max(1, Math.round(canvas.width * scale)), h: Math.max(1, Math.round(canvas.height * scale)) };
+    }
+    return { normalizeAsset, quarterTurn, selectActorPose, actorSprite, actorVolume, createCanvas, getCanvas, drawBackdrop, findAsset, metrics, MAX_CUBES: LIMIT };
+  })((function createVoxelCharacterGeometry() {
+  const MAX_DRAW_CELLS = 2600;
+  const cachedSurfaces = new WeakMap();
+  const hex = /^#[0-9a-f]{6}$/i;
+  const limit = (v, lo, hi, fallback) => Number.isFinite(Number(v)) ? Math.max(lo, Math.min(hi, Number(v))) : fallback;
+  function normalizeRig(raw) {
+    return {
+      enabled: raw?.enabled === true,
+      interpolate: raw?.interpolate === true,
+      swing: Math.round(limit(raw?.swing, 0, 35, 14)),
+      bob: Math.round(limit(raw?.bob, 0, 20, 4)),
+      type: "biped"
+    };
+  }
+  function poseCubes(asset, poseId) {
+    return (asset?.poses || []).find(p => p.id === poseId)?.cubes || asset?.cubes || [];
+  }
+  function surfaces(asset, poseId) {
+    let poses = cachedSurfaces.get(asset);
+    if (!poses) { poses = new Map(); cachedSurfaces.set(asset, poses); }
+    const id = poseId || "base";
+    const source = poseCubes(asset, poseId);
+    const prior = poses.get(id);
+    if (prior?.source === source && prior.length === source.length) return prior;
+    const occupied = new Set();
+    for (const c of source.slice(0,24000)) if (c && hex.test(c.color) && [c.x,c.y,c.z].every(Number.isInteger) && c.x>=0 && c.y>=0 && c.z>=0 && c.x<asset.width && c.y<asset.height && c.z<asset.depth) occupied.add(`${c.x},${c.y},${c.z}`);
+    const result = [];
+    for (const c of source.slice(0,24000)) {
+      if (!c || !occupied.has(`${c.x},${c.y},${c.z}`)) continue;
+      const {x,y,z} = c;
+      const open = {
+        top: !occupied.has(`${x},${y+1},${z}`),
+        px: !occupied.has(`${x+1},${y},${z}`), nx: !occupied.has(`${x-1},${y},${z}`),
+        pz: !occupied.has(`${x},${y},${z+1}`), nz: !occupied.has(`${x},${y},${z-1}`)
+      };
+      if (open.top || open.px || open.nx || open.pz || open.nz) result.push({ x,y,z,color:c.color,open });
+    }
+    const value = {source, length:source.length, cells:result};
+    poses.set(id,value);
+    if (poses.size > 16) poses.delete(poses.keys().next().value);
+    return value;
+  }
+  function clipFrame(settings, key, tick) {
+    const field = key === "voxelIdlePoseId" ? "voxelIdlePoseClip" : key === "voxelWalkPoseId" ? "voxelWalkPoseClip" : "";
+    const entries = field ? String(settings?.[field] || "").split(",").slice(0,12).filter(v => /^[a-z0-9_-]{1,48}$/i.test(v)) : [];
+    const fallback = String(settings?.[key] || "").slice(0,48);
+    if (!entries.length) return {first:fallback,second:fallback,mix:0};
+    const ticks = Math.max(2, Math.min(60, Math.floor(Number(settings?.voxelPoseClipTicks) || 8)));
+    const progress = Math.max(0, Number(tick) || 0) / ticks;
+    const n = Math.floor(progress);
+    return {first:entries[n % entries.length],second:entries[(n+1) % entries.length],mix:progress-n};
+  }
+  function boneFor(c, w, h) {
+    const x = (c.x + .5) / w, y = (c.y + .5) / h;
+    if (y < .34) return x < .5 ? "left-leg" : "right-leg";
+    if (y >= .33 && y < .78 && (x < .25 || x > .75)) return x < .5 ? "left-arm" : "right-arm";
+    if (y >= .78) return "head";
+    return "torso";
+  }
+// Rig motion
+  function articulate(c, width, height, depth, rig, tick, moving, grounded) {
+    const x = c.x + .5, y = c.y + .5, z = c.z + .5;
+    if (!rig.enabled) return {x,y,z};
+    const group = boneFor(c,width,height);
+    const phase = Math.max(0,Number(tick)||0) * Math.PI / 14;
+    const amplitude = (rig.swing * Math.PI / 180) * (moving && grounded ? 1 : .15);
+    const sign = group.startsWith("left") ? 1 : -1;
+    if (group === "torso") return {x,y:y + Math.sin(phase*2) * rig.bob / 100,z};
+    if (group === "head") return {x,y:y + Math.sin(phase*2) * rig.bob / 75,z};
+    const pivotY = group.endsWith("arm") ? height*.72 : height*.32;
+    const angle = Math.sin(phase) * amplitude * sign * (group.endsWith("leg") ? -1 : 1);
+    const dy = y - pivotY, dz = z - depth / 2;
+    return {x,y:pivotY+dy*Math.cos(angle)-dz*Math.sin(angle),z:depth/2+dy*Math.sin(angle)+dz*Math.cos(angle)};
+  }
+  function mixColor(first, second, amount) {
+    if (first === second || amount <= 0) return first;
+    const a = Number.parseInt(first.slice(1),16), b = Number.parseInt(second.slice(1),16);
+    const c = shift => Math.max(0,Math.min(255,Math.round(((a>>shift)&255)*(1-amount)+((b>>shift)&255)*amount)));
+    return `#${[c(16),c(8),c(0)].map(v=>v.toString(16).padStart(2,"0")).join("")}`;
+  }
+  function sample(asset, settings, actor, tick=0) {
+    if (!asset || !actor) return [];
+    const width = Math.max(1, Number(asset.width)||1), height = Math.max(1, Number(asset.height)||1), depth = Math.max(1,Number(asset.depth)||1);
+    const rig = normalizeRig(settings?.voxelRigPreview || asset.rig);
+    const moving = actor.moving === true || Math.abs(Number(actor.vx)||0) > .08;
+    const state = !actor.grounded ? "voxelJumpPoseId" : moving ? "voxelWalkPoseId" : "voxelIdlePoseId";
+    const frames = clipFrame(settings, state, tick);
+    const primary = surfaces(asset,frames.first).cells;
+    const secondary = rig.interpolate && frames.second !== frames.first ? surfaces(asset,frames.second).cells : null;
+    const byKey = secondary ? new Map(secondary.map(c=>[`${c.x},${c.y},${c.z}`,c])) : null;
+    const primaryKeys = byKey ? new Set() : null;
+    const model = [];
+    for (const c of primary) {
+      const k=`${c.x},${c.y},${c.z}`;
+      if (primaryKeys) primaryKeys.add(k);
+      const next=byKey?.get(k);
+      model.push({...c,color:next?mixColor(c.color,next.color,frames.mix):c.color,alpha:next?1:secondary?1-frames.mix:1});
+    }
+    if (secondary) for (const c of secondary) if (!primaryKeys.has(`${c.x},${c.y},${c.z}`)) model.push({...c,alpha:frames.mix});
+    const stride = Math.max(1,Math.ceil(model.length/MAX_DRAW_CELLS));
+    const scale = Math.min(1.65/height,.95/Math.max(width,depth));
+    const yaw = ({down:0,right:1,up:2,left:3})[actor.direction] ?? 0;
+    const cubes=[];
+    for (let i=0;i<model.length;i+=stride) {
+      const c=model[i];
+      if (!c || c.alpha < .035) continue;
+      const v=articulate(c,width,height,depth,rig,tick,moving,actor.grounded);
+      let x=(v.x-width/2)*scale, z=(v.z-depth/2)*scale;
+      if (yaw===1) [x,z]=[-z,x]; else if(yaw===2) {x=-x;z=-z;} else if(yaw===3) [x,z]=[z,-x];
+// Geometry runtime
+      cubes.push({x:actor.x+x,y:Math.max(actor.y,actor.y+(v.y-.5)*scale),z:actor.z+z,size:scale,color:c.color,alpha:c.alpha,open:c.open});
+    }
+    return cubes;
+  }
+  return {normalizeRig, sample, clipFrame, MAX_DRAW_CELLS};
+})());
+const GAME = {"title":"PixelBug Voxel Poses — Browser Preview","artWidth":16,"artHeight":16,"exportWidth":640,"exportHeight":360,"sceneBackground":"#c2e6ee","frames":{"0":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAABeUlEQVR4nO3cMUoDURRAUSOzAXETlvaCnTuwc0/uwo0o6S3dgBaCaG1lIVgZSSYmk7mcU4WQHz7cvD/DFFksXz6P6DqeegPslsBxAscJHCdwnMBxAscN45adn77/+v7j28kWm+H/meA4geNGHtGMtuer2waBV+1s1Wdcjw+BIzpO4DjX4H2Y8OpmguMEjtvgiHZXPEcmOG42N1mefo8zm8CzNuGv0BEdJ3DcQR/Rnn5vzwTHCRwncJzAcQLHHfRdtLvi7ZngOIHjBI4TOE7gOIHjBI4TOE7gOIHjBI4TOE7gOIHjBI4TOE7gOIHjBI4TOE7gOIHjBI4TOE7gOIHjBI4TOE7gOIHjBI4TOE7gOIHjBI4TOE7gOIHjhruHm6n3wA6Z4DiB4wSOG16fP6beAztkguOGy4uz71f3y6f1l1k1l1UmOE7guL/+L/qQTx6r1lw1bPQVP6yayypHdJzAcYvr26up98AOmeA4geMEjhM4TuA4geMEjvsC05JvdBCYB2AAAAAASUVORK5CYII=","1":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAkElEQVR4nGNgIADen0z/j0+eCZdEuoX2f5hmfIYwkmKzoPlMDPVYXYDLRmziGAYQ8jO6PCMDAwPDlxudeDXhAjwa5Yw4A5FYwAJjKIefYGBgYGBQNTPHq+H2qZMMDAwMDHdXWjAwMEDDgEejHGds4AIwPRR7YeANgAciG48oAwMDA8PDa/fwaoCpo5oLBh4AAJ1vKfOgAsneAAAAAElFTkSuQmCC"},"playMode":{"activeSceneId":"scene-main","sceneWidth":640,"sceneHeight":360,"worldWidth":640,"groundY":320,"backgroundFrame":0,"backgroundScale":"stretch","actorScale":4,"idleFrame":0,"walkFrame":0,"jumpFrame":0,"voxelActorAssetId":"hero","voxelIdlePoseId":"","voxelWalkPoseId":"walk","voxelJumpPoseId":"jump","voxelAssets":[{"id":"hero","name":"Hero","width":6,"height":6,"depth":3,"cubes":[{"x":0,"y":0,"z":0,"color":"#263b77"},{"x":0,"y":0,"z":1,"color":"#263b77"},{"x":1,"y":0,"z":0,"color":"#263b77"},{"x":1,"y":0,"z":1,"color":"#263b77"},{"x":2,"y":0,"z":0,"color":"#263b77"},{"x":2,"y":0,"z":1,"color":"#263b77"},{"x":0,"y":1,"z":0,"color":"#379cdd"},{"x":0,"y":1,"z":1,"color":"#379cdd"},{"x":1,"y":1,"z":0,"color":"#379cdd"},{"x":1,"y":1,"z":1,"color":"#379cdd"},{"x":2,"y":1,"z":0,"color":"#379cdd"},{"x":2,"y":1,"z":1,"color":"#379cdd"},{"x":0,"y":2,"z":0,"color":"#ffd386"},{"x":0,"y":2,"z":1,"color":"#ffd386"},{"x":1,"y":2,"z":0,"color":"#ffd386"},{"x":1,"y":2,"z":1,"color":"#ffd386"},{"x":2,"y":2,"z":0,"color":"#ffd386"},{"x":2,"y":2,"z":1,"color":"#ffd386"}],"poses":[{"id":"jump","name":"Pose: Jump","cubes":[{"x":1,"y":1,"z":0,"color":"#263b77"},{"x":1,"y":1,"z":1,"color":"#263b77"},{"x":2,"y":0,"z":0,"color":"#263b77"},{"x":2,"y":0,"z":1,"color":"#263b77"},{"x":3,"y":0,"z":0,"color":"#263b77"},{"x":3,"y":0,"z":1,"color":"#263b77"},{"x":0,"y":2,"z":0,"color":"#379cdd"},{"x":0,"y":2,"z":1,"color":"#379cdd"},{"x":2,"y":1,"z":0,"color":"#379cdd"},{"x":2,"y":1,"z":1,"color":"#379cdd"},{"x":0,"y":3,"z":0,"color":"#ffd386"},{"x":0,"y":3,"z":1,"color":"#ffd386"},{"x":1,"y":2,"z":0,"color":"#ffd386"},{"x":1,"y":2,"z":1,"color":"#ffd386"},{"x":2,"y":2,"z":0,"color":"#ffd386"},{"x":2,"y":2,"z":1,"color":"#ffd386"}]},{"id":"walk","name":"Pose: Walk","cubes":[{"x":1,"y":0,"z":0,"color":"#263b77"},{"x":1,"y":0,"z":1,"color":"#263b77"},{"x":2,"y":0,"z":0,"color":"#263b77"},{"x":2,"y":0,"z":1,"color":"#263b77"},{"x":3,"y":0,"z":0,"color":"#263b77"},{"x":3,"y":0,"z":1,"color":"#263b77"},{"x":0,"y":1,"z":0,"color":"#379cdd"},{"x":0,"y":1,"z":1,"color":"#379cdd"},{"x":1,"y":1,"z":0,"color":"#379cdd"},{"x":1,"y":1,"z":1,"color":"#379cdd"},{"x":2,"y":1,"z":0,"color":"#379cdd"},{"x":2,"y":1,"z":1,"color":"#379cdd"},{"x":0,"y":2,"z":0,"color":"#ffd386"},{"x":0,"y":2,"z":1,"color":"#ffd386"},{"x":1,"y":2,"z":0,"color":"#ffd386"},{"x":1,"y":2,"z":1,"color":"#ffd386"},{"x":2,"y":2,"z":0,"color":"#ffd386"},{"x":2,"y":2,"z":1,"color":"#ffd386"}]}]},{"id":"tree","name":"Tree","width":6,"height":8,"depth":6,"cubes":[{"x":2,"y":0,"z":2,"color":"#7b512b"},{"x":2,"y":1,"z":2,"color":"#7b512b"},{"x":2,"y":2,"z":2,"color":"#7b512b"},{"x":2,"y":3,"z":2,"color":"#7b512b"},{"x":0,"y":4,"z":2,"color":"#5da551"},{"x":0,"y":4,"z":3,"color":"#5da551"},{"x":1,"y":4,"z":1,"color":"#5da551"},{"x":1,"y":4,"z":2,"color":"#5da551"},{"x":1,"y":4,"z":3,"color":"#5da551"},{"x":1,"y":4,"z":4,"color":"#5da551"},{"x":2,"y":4,"z":0,"color":"#5da551"},{"x":2,"y":4,"z":1,"color":"#5da551"},{"x":2,"y":4,"z":2,"color":"#5da551"},{"x":2,"y":4,"z":3,"color":"#5da551"},{"x":2,"y":4,"z":4,"color":"#5da551"},{"x":2,"y":4,"z":5,"color":"#5da551"},{"x":3,"y":4,"z":0,"color":"#5da551"},{"x":3,"y":4,"z":1,"color":"#5da551"},{"x":3,"y":4,"z":2,"color":"#5da551"},{"x":3,"y":4,"z":3,"color":"#5da551"},{"x":3,"y":4,"z":4,"color":"#5da551"},{"x":3,"y":4,"z":5,"color":"#5da551"},{"x":4,"y":4,"z":1,"color":"#5da551"},{"x":4,"y":4,"z":2,"color":"#5da551"},{"x":4,"y":4,"z":3,"color":"#5da551"},{"x":4,"y":4,"z":4,"color":"#5da551"},{"x":5,"y":4,"z":2,"color":"#5da551"},{"x":5,"y":4,"z":3,"color":"#5da551"},{"x":0,"y":5,"z":2,"color":"#5da551"},{"x":0,"y":5,"z":3,"color":"#5da551"},{"x":1,"y":5,"z":1,"color":"#5da551"},{"x":1,"y":5,"z":2,"color":"#5da551"},{"x":1,"y":5,"z":3,"color":"#5da551"},{"x":1,"y":5,"z":4,"color":"#5da551"},{"x":2,"y":5,"z":0,"color":"#5da551"},{"x":2,"y":5,"z":1,"color":"#5da551"},{"x":2,"y":5,"z":2,"color":"#5da551"},{"x":2,"y":5,"z":3,"color":"#5da551"},{"x":2,"y":5,"z":4,"color":"#5da551"},{"x":2,"y":5,"z":5,"color":"#5da551"},{"x":3,"y":5,"z":0,"color":"#5da551"},{"x":3,"y":5,"z":1,"color":"#5da551"},{"x":3,"y":5,"z":2,"color":"#5da551"},{"x":3,"y":5,"z":3,"color":"#5da551"},{"x":3,"y":5,"z":4,"color":"#5da551"},{"x":3,"y":5,"z":5,"color":"#5da551"},{"x":4,"y":5,"z":1,"color":"#5da551"},{"x":4,"y":5,"z":2,"color":"#5da551"},{"x":4,"y":5,"z":3,"color":"#5da551"},{"x":4,"y":5,"z":4,"color":"#5da551"},{"x":5,"y":5,"z":2,"color":"#5da551"},{"x":5,"y":5,"z":3,"color":"#5da551"},{"x":0,"y":6,"z":2,"color":"#5da551"},{"x":0,"y":6,"z":3,"color":"#5da551"},{"x":1,"y":6,"z":1,"color":"#5da551"},{"x":1,"y":6,"z":2,"color":"#5da551"},{"x":1,"y":6,"z":3,"color":"#5da551"},{"x":1,"y":6,"z":4,"color":"#5da551"},{"x":2,"y":6,"z":0,"color":"#5da551"},{"x":2,"y":6,"z":1,"color":"#5da551"},{"x":2,"y":6,"z":2,"color":"#5da551"},{"x":2,"y":6,"z":3,"color":"#5da551"},{"x":2,"y":6,"z":4,"color":"#5da551"},{"x":2,"y":6,"z":5,"color":"#5da551"},{"x":3,"y":6,"z":0,"color":"#5da551"},{"x":3,"y":6,"z":1,"color":"#5da551"},{"x":3,"y":6,"z":2,"color":"#5da551"},{"x":3,"y":6,"z":3,"color":"#5da551"},{"x":3,"y":6,"z":4,"color":"#5da551"},{"x":3,"y":6,"z":5,"color":"#5da551"},{"x":4,"y":6,"z":1,"color":"#5da551"},{"x":4,"y":6,"z":2,"color":"#5da551"},{"x":4,"y":6,"z":3,"color":"#5da551"},{"x":4,"y":6,"z":4,"color":"#5da551"},{"x":5,"y":6,"z":2,"color":"#5da551"},{"x":5,"y":6,"z":3,"color":"#5da551"},{"x":0,"y":7,"z":2,"color":"#5da551"},{"x":0,"y":7,"z":3,"color":"#5da551"},{"x":1,"y":7,"z":1,"color":"#5da551"},{"x":1,"y":7,"z":2,"color":"#5da551"},{"x":1,"y":7,"z":3,"color":"#5da551"},{"x":1,"y":7,"z":4,"color":"#5da551"},{"x":2,"y":7,"z":0,"color":"#5da551"},{"x":2,"y":7,"z":1,"color":"#5da551"},{"x":2,"y":7,"z":2,"color":"#5da551"},{"x":2,"y":7,"z":3,"color":"#5da551"},{"x":2,"y":7,"z":4,"color":"#5da551"},{"x":2,"y":7,"z":5,"color":"#5da551"},{"x":3,"y":7,"z":0,"color":"#5da551"},{"x":3,"y":7,"z":1,"color":"#5da551"},{"x":3,"y":7,"z":2,"color":"#5da551"},{"x":3,"y":7,"z":3,"color":"#5da551"},{"x":3,"y":7,"z":4,"color":"#5da551"},{"x":3,"y":7,"z":5,"color":"#5da551"},{"x":4,"y":7,"z":1,"color":"#5da551"},{"x":4,"y":7,"z":2,"color":"#5da551"},{"x":4,"y":7,"z":3,"color":"#5da551"},{"x":4,"y":7,"z":4,"color":"#5da551"},{"x":5,"y":7,"z":2,"color":"#5da551"},{"x":5,"y":7,"z":3,"color":"#5da551"}],"poses":[]}],"props":[{"voxelAssetId":"tree","voxelYaw":0,"voxelPoseId":"","x":150,"y":239,"scale":2,"solid":false,"frame":0},{"voxelAssetId":"tree","voxelYaw":0,"voxelPoseId":"","x":340,"y":240,"scale":2,"solid":false,"frame":0},{"voxelAssetId":"tree","voxelYaw":0,"voxelPoseId":"","x":510,"y":241,"scale":2,"solid":false,"frame":0},{"frame":1,"x":284,"y":261,"scale":3,"solid":false}],"visualLayers":[],"dialogue":{"characters":[],"lines":[]},"scenes":[]}};
+const accessibility=SESSION.createAnnouncer(document,"access-");
+let lastAnnouncedInventory="";
+function accessibleInventory(items,replay){
+  if(!window.__PB_HYBRID_STATE__)return items;
+  const key=JSON.stringify(items);
+  if(!replay&&key!==lastAnnouncedInventory){lastAnnouncedInventory=key;sessionSend("inventory",{sceneId:currentSceneId,inventory:items});}
+  return [];
+}
+let preferences=INPUT.preferences(window.__PB_HYBRID_STATE__?.preferences,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true);
+const canvas = document.getElementById("game");
+const gameStatus = document.getElementById("game-status");
+const ctx = canvas.getContext("2d", { alpha:false });
+const rootPlayMode = Object.assign({}, GAME.playMode || {}, window.__PB_HYBRID_STATE__?.playMode || {});
+const runtimeScenes = Array.isArray(rootPlayMode.scenes) ? rootPlayMode.scenes : [];
+let currentSceneId = rootPlayMode.activeSceneId || runtimeScenes[0]?.id || "scene-main";
+const initialScene = runtimeScenes.find(scene => scene.id === currentSceneId) || null;
+let pm = Object.assign({}, rootPlayMode, initialScene || {});
+let ui = Object.assign({ dialogueBoxColor:"rgba(15,15,15,0.94)", dialogueInkColor:"#f7f0da", dialogueBorderColor:"#f7f0da", dialogueBorderWidth:4, dialogueFont:"system-ui, sans-serif", dialogueNameSize:16, dialogueTextSize:15, dialogueMargin:0.035, dialogueBoxHeight:0.28, dialoguePortrait:true, dialogueCounter:true }, GAME.playUi || pm.ui || {});
+let props = Array.isArray(pm.props) ? pm.props : [];
+let visualLayers = Array.isArray(pm.visualLayers) ? pm.visualLayers : [];
+let sceneLayers = visualLayers.filter(layer => layer && ["background", "foreground", "overlay"].includes(layer.role));
+const artW = Math.max(1, GAME.artWidth || 32);
+const artH = Math.max(1, GAME.artHeight || 32);
+const images = {};
+const spriteImages = { actor:{}, object:{} };
+const spriteFrames = GAME.spriteFrames || { actor:{}, object:{} };
+const keys = {};
+const actor = { x:24, y:96, vx:0, vy:0, grounded:false, facing:1 };
+let cameraX = 0;
+let tick = 0;
+let dialogueActive = false;
+let dialogueContinuation = null;
+let sessionReplaying = false;
+let sessionRecording = false;
+let standaloneSessionHook=null;
+let dialogueLine = 0;
+let revealStart = 0;
+let revealChars = 0;
+let activeCharacterId = "";
+let nodeMessageText = "";
+let nodeMessageUntil = 0;
+let nodeCheckpoint = window.__PB_HYBRID_STATE__?.checkpoint || rootPlayMode.checkpoint || null;
+let sceneAudio = null;
+let sceneAudioPending = false;
+let sceneAudioGeneration = 0;
+let runtimeAudioUnlocked = false;
+let pendingEffectAudio = [];
+let sceneRuleTransitionTimes = [];
+let sceneGeneration = 0;
+const ruleQueue = RULES.createRuleQueue();
+const effectAudios = new Set();
+const runtimeAudioAssets = Array.isArray(rootPlayMode.audioLibrary) ? rootPlayMode.audioLibrary : [];
+const runtimeAudioMixer = Object.assign({ master:1, music:.85, sfx:1, muteMusic:false, muteSfx:false }, rootPlayMode.audioMixer || {});
+let transitionCooldownUntil = 0;
+let lastFrameTime = 0;
+const simulationClock = CORE.createSimulationClock();
+let jumpHeld = false;
+const jumpAssist = CORE.createJumpAssist();
+let gamepadInteractPressed = false;
+let gameFinished = false;
+let nodeEntered = new Set();
+const nodeGraph = rootPlayMode.nodeEditor && Array.isArray(rootPlayMode.nodeEditor.nodes) ? rootPlayMode.nodeEditor : { nodes: [] };
+const ruleSeed = Number.isInteger(rootPlayMode.ruleSeed) ? rootPlayMode.ruleSeed : Date.now();
+let ruleRandom = RULES.createSeededRandom(ruleSeed);
+if (window.__PB_HYBRID_STATE__?.randomState != null) ruleRandom.setState(window.__PB_HYBRID_STATE__.randomState);
+let nodeVariables = { ...(rootPlayMode.variables || {}) };
+let nodeInventory = [...new Set((rootPlayMode.inventory || []).map(item => String(item || "").trim()).filter(Boolean))].slice(0, 64);
+function propOpen(prop) {
+  const variable = String(prop && prop.openVariable || "");
+  if (!variable) return false;
+  const value = String(nodeVariables[variable] == null ? "" : nodeVariables[variable]).toLowerCase();
+  return ["yes", "true", "open", "1"].includes(value);
+}
+function propCollected(prop) { return prop?.componentKind === "collectible" && nodeInventory.includes(String(prop.componentItem || "")); }
+function solidRuntimeProps() { return props.filter(prop => prop && prop.solid !== false && !prop.targetSceneId && !propOpen(prop) && !propCollected(prop)); }
+canvas.width = Math.max(160, Math.min(GAME.exportWidth || pm.sceneWidth || 640, 4096));
+canvas.height = Math.max(120, Math.min(GAME.exportHeight || pm.sceneHeight || 360, 2160));
+function syncStageSize() {
+  const stage = canvas.parentElement;
+  const pixelWidth = Math.max(160, canvas.width || 640);
+  const pixelHeight = Math.max(120, canvas.height || 360);
+  stage.style.width = "min(100%, " + pixelWidth + "px)";
+  stage.style.height = "auto";
+  stage.style.aspectRatio = pixelWidth + " / " + pixelHeight;
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+}
+syncStageSize();
+ctx.imageSmoothingEnabled = false;
+function runtimeAudioAsset(id) { return runtimeAudioAssets.find(asset => String(asset && asset.id) === String(id || "")) || null; }
+function runtimeAudioGain(value, fallback = 1) {
+  const number = Number(value);
+  return Math.max(0, Math.min(Number.isFinite(number) ? number : fallback, 1));
+}
+function runtimeAudioVolume(kind, local, assetVolume) {
+  const master = runtimeAudioGain(runtimeAudioMixer.master, 1);
+  const bus = kind === "music" ? (runtimeAudioMixer.muteMusic ? 0 : runtimeAudioGain(runtimeAudioMixer.music, .85)) : (runtimeAudioMixer.muteSfx ? 0 : runtimeAudioGain(runtimeAudioMixer.sfx, 1));
+  return runtimeAudioGain(local, 1) * runtimeAudioGain(assetVolume, 1) * master * bus;
+}
+function resolvedSceneAudio() {
+  const record = pm.audio || {};
+  const asset = record.assetId ? runtimeAudioAsset(record.assetId) : null;
+  return asset && asset.dataUrl ? Object.assign({}, record, { dataUrl:asset.dataUrl, name:asset.name, kind:asset.kind, assetVolume:asset.volume }) : Object.assign({}, record, { kind:"music", assetVolume:1 });
+}
+function stopSceneAudio() {
+  sceneAudioGeneration += 1;
+  sceneAudioPending = false;
+  if (sceneAudio) {
+    sceneAudio.pause();
+    sceneAudio.removeAttribute("src");
+    sceneAudio = null;
+  }
+}
+function startSceneAudio() {
+  stopSceneAudio();
+  const audio = resolvedSceneAudio();
+  if (!audio.dataUrl) return false;
+  const generation = sceneAudioGeneration;
+  sceneAudio = new Audio(audio.dataUrl);
+  sceneAudio.loop = audio.loop !== false;
+  sceneAudio.volume = runtimeAudioVolume("music", audio.volume, audio.assetVolume);
+  const unlockedWhenStarted = runtimeAudioUnlocked;
+  const attempt = sceneAudio.play();
+  if (attempt && typeof attempt.catch === "function") attempt.catch(() => {
+    if (generation !== sceneAudioGeneration || unlockedWhenStarted) return;
+    if (runtimeAudioUnlocked) startSceneAudio();
+    else sceneAudioPending = true;
+  });
+  return true;
+}
+function stopEffectAudio(audio) {
+  if (!audio) return;
+  audio.dataset.audioStopped = "true";
+  audio.pause();
+  audio.removeAttribute("src");
+  effectAudios.delete(audio);
+}
+function startRuntimeAudioRequest(request, allowQueue = true) {
+  const asset = runtimeAudioAsset(request.assetId);
+  if (!asset || !asset.dataUrl) return false;
+  while (effectAudios.size >= 32) stopEffectAudio(effectAudios.values().next().value);
+  const audio = new Audio(asset.dataUrl);
+  audio.loop = request.loop === true;
+  audio.dataset.audioKind = asset.kind === "music" ? "music" : "sfx";
+  audio.dataset.audioStopped = "false";
+  audio.volume = runtimeAudioVolume(audio.dataset.audioKind, request.volume, asset.volume);
+  effectAudios.add(audio);
+  const cleanup = () => effectAudios.delete(audio);
+  audio.addEventListener("ended", cleanup, { once:true });
+  audio.addEventListener("error", cleanup, { once:true });
+  const unlockedWhenStarted = runtimeAudioUnlocked;
+  const attempt = audio.play();
+  if (attempt && typeof attempt.catch === "function") attempt.catch(() => {
+    cleanup();
+    if (audio.dataset.audioStopped === "true" || !allowQueue || unlockedWhenStarted) return;
+    if (runtimeAudioUnlocked) startRuntimeAudioRequest(request, false);
+    else if (pendingEffectAudio.length < 32) pendingEffectAudio.push(request);
+  });
+  return true;
+}
+function playRuntimeAudio(assetId, volume, loop) {
+  return startRuntimeAudioRequest({ assetId, volume:volume == null ? 1 : volume, loop:loop === true });
+}
+function unlockRuntimeAudio() {
+  const alreadyUnlocked = runtimeAudioUnlocked;
+  runtimeAudioUnlocked = true;
+  if (sceneAudioPending || (!alreadyUnlocked && sceneAudio && sceneAudio.paused)) startSceneAudio();
+  const queued = pendingEffectAudio.splice(0, pendingEffectAudio.length);
+  queued.forEach(request => startRuntimeAudioRequest(request, false));
+}
+function stopRuntimeAudio(scope) {
+  const chosenScope = ["all", "music", "sfx"].includes(scope) ? scope : "all";
+  pendingEffectAudio = pendingEffectAudio.filter(request => {
+    if (chosenScope === "all") return false;
+    const asset = runtimeAudioAsset(request.assetId);
+    const kind = asset?.kind === "music" ? "music" : "sfx";
+    return kind !== chosenScope;
+  });
+  effectAudios.forEach(audio => {
+    if (chosenScope !== "all" && audio.dataset.audioKind !== chosenScope) return;
+    stopEffectAudio(audio);
+  });
+  if (chosenScope === "all" || chosenScope === "music") {
+    sceneAudioPending = false;
+    stopSceneAudio();
+  }
+}
+function loadRuntimeScene(sceneId, announce = true, entry = null) {
+  const scene = runtimeScenes.find(item => item.id === sceneId);
+  if (!scene) return false;
+  if (window.__PB_HYBRID_STATE__ && scene.worldType === "voxel3d") {
+    sceneGeneration++; ruleQueue.clear();
+    window.parent.postMessage({ tag:"pixelbug-hybrid-v1", type:"scene", generation:window.__PB_HYBRID_STATE__.generation, sceneId:scene.id,
+      variables:nodeVariables, inventory:nodeInventory, randomState:ruleRandom.getState(),
+      checkpoint:nodeCheckpoint, entry, snapshot:sessionCapture() }, "*");
+    return true;
+  }
+  currentSceneId = scene.id;
+  sceneGeneration++;
+  ruleQueue.clear();
+  pm = Object.assign({}, rootPlayMode, scene);
+  props = Array.isArray(pm.props) ? pm.props : [];
+  visualLayers = Array.isArray(pm.visualLayers) ? pm.visualLayers : [];
+  sceneLayers = visualLayers.filter(layer => layer && ["background", "foreground", "overlay"].includes(layer.role));
+  ui = Object.assign({ dialogueBoxColor:"rgba(15,15,15,0.94)", dialogueInkColor:"#f7f0da", dialogueBorderColor:"#f7f0da", dialogueBorderWidth:4, dialogueFont:"system-ui, sans-serif", dialogueNameSize:16, dialogueTextSize:15, dialogueMargin:0.035, dialogueBoxHeight:0.28, dialoguePortrait:true, dialogueCounter:true }, GAME.playUi || pm.ui || {});
+  canvas.width = Math.max(160, Math.min(Number(pm.sceneWidth) || GAME.exportWidth || 640, 4096));
+  canvas.height = Math.max(120, Math.min(Number(pm.sceneHeight) || GAME.exportHeight || 360, 2160));
+  syncStageSize();
+  ctx.imageSmoothingEnabled = false;
+  actor.x = 24;
+  actor.y = groundY() - actorRect().h;
+  actor.vx = 0;
+  actor.vy = 0;
+  actor.grounded = true;
+  cameraX = 0;
+  if (entry) {
+    const metrics = actorMetrics();
+    if (entry.x != null && Number.isFinite(Number(entry.x))) actor.x = Math.max(0, Math.min(worldWidth() - metrics.w, Number(entry.x)));
+    if (entry.y != null && Number.isFinite(Number(entry.y))) actor.y = Math.max(0, Math.min(groundY() - metrics.h, Number(entry.y)));
+    cameraX = Math.max(0, Math.min(worldWidth() - canvas.width, actor.x - Math.round(canvas.width * .3)));
+  }
+  dialogueActive = false;
+  activeCharacterId = "";
+  nodeEntered.clear();
+  transitionCooldownUntil = performance.now() + 400;
+  lastFrameTime = 0; CORE.resetSimulationClock(simulationClock); jumpHeld = false; CORE.resetJumpAssist(jumpAssist);
+  startSceneAudio();
+  if (gameStatus) gameStatus.textContent = "Scene: " + (scene.name || "Scene") + ".";
+  sessionSend("scene-state",{sceneId:currentSceneId});
+  if (announce) runNodeEvent("sceneStart", { sceneId:scene.id, sceneName:scene.name || "Scene" });
+  return true;
+}
+function readGamepad() {
+  return INPUT.readGamepad(navigator.getGamepads?.());
+}
+function loadImageRecord(src, target, id) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { target[id] = img; resolve(); };
+    img.onerror = resolve;
+    img.src = src;
+  });
+}
+function loadImages() {
+  const tasks = Object.entries(GAME.frames || {}).map(([id, src]) => loadImageRecord(src, images, id));
+  ["actor", "object"].forEach(kind => Object.entries(spriteFrames[kind] || {}).forEach(([id, record]) => {
+    if (record?.dataUrl) tasks.push(loadImageRecord(record.dataUrl, spriteImages[kind], id));
+  }));
+  return Promise.all(tasks);
+}
+function scale() { return Math.max(0.5, Math.min(Number(pm.actorScale) || 3, 32)); }
+function worldWidth() { return Math.max(canvas.width, Math.min(Number(pm.worldWidth) || Math.max(1600, canvas.width), 20000)); }
+function groundY() { return Math.max(32, Math.min(Number(pm.groundY) || canvas.height - 48, canvas.height - 8)); }
+function screenX(x) { return Math.round(x - cameraX); }
+function rectsOverlap(a, b) { return CORE.rectsOverlap(a, b); }
+function expandedRect(rect, pad) { return { x:rect.x - pad, y:rect.y - pad, w:rect.w + pad * 2, h:rect.h + pad * 2 }; }
+function spriteRecord(frame, actorOnly = false) {
+  const kind = actorOnly ? "actor" : "object";
+  return spriteFrames[kind]?.[String(frame)] || null;
+}
+function spriteMetrics(frame, spriteScale, actorOnly = false) {
+  const record = spriteRecord(frame, actorOnly);
+  const sourceWidth = Math.max(1, Number(record?.sw) || artW);
+  const sourceHeight = Math.max(1, Number(record?.sh) || artH);
+  const factor = actorOnly ? Math.max(0.01, Math.min(Number(record?.scaleFactor) || 1, 1)) : 1;
+  const chosenScale = Math.max(0.5, Math.min(Number(spriteScale) || 1, 32));
+  return {
+    sx:Math.max(0, Number(record?.sx) || 0),
+    sy:Math.max(0, Number(record?.sy) || 0),
+    sw:sourceWidth,
+    sh:sourceHeight,
+    w:Math.max(1, Math.round(sourceWidth * chosenScale * factor)),
+    h:Math.max(1, Math.round(sourceHeight * chosenScale * factor)),
+    image:spriteImages[actorOnly ? "actor" : "object"]?.[String(frame)] || images[String(frame)] || null,
+    cropped:Boolean(record)
+  };
+}
+function actorMetrics(frame = pm.idleFrame, poseField = "voxelIdlePoseId") {
+  if (pm.voxelActorAssetId) {
+    const metrics = VOXEL.metrics(rootPlayMode.voxelAssets || [], { voxelAssetId: pm.voxelActorAssetId, voxelPoseId: VOXEL.selectActorPose(pm, poseField, tick), voxelYaw: 0, scale: scale() }, document);
+    if (metrics) return { ...metrics, sx: 0, sy: 0, sw: metrics.canvas.width, sh: metrics.canvas.height, cropped: false, voxel: true };
+  }
+  return spriteMetrics(frame, scale(), true);
+}
+function objectMetrics(frame, spriteScale) { return spriteMetrics(frame, spriteScale, false); }
+function actorRect(x = actor.x, y = actor.y) { const metrics = actorMetrics(); return { x, y, w:metrics.w, h:metrics.h }; }
+function voxelPropMetrics(prop) { return VOXEL.metrics(rootPlayMode.voxelAssets || [], prop, document); }
+function componentNavigationContext(prop) {
+  return PIECE_CONTEXT.context(props,prop,item=>{
+    const s=Math.max(1,Math.min(Number(item.scale)||scale(),16));
+    return voxelPropMetrics(item)||objectMetrics(Number(item.frame)||0,s);
+  },worldWidth(),canvas.height,groundY(),propOpen);
+}
+function propRect(prop) { const s = Math.max(1, Math.min(Number(prop.scale) || scale(), 16)); const metrics = voxelPropMetrics(prop) || objectMetrics(Number(prop.frame) || 0, s); const p = PIECES.position(prop, tick, worldWidth(), {actorX:actor.x + actorMetrics().w/2, actorY:actor.y, ...componentNavigationContext(prop)}); return { x:p.x, y:p.y, w:metrics.w, h:metrics.h }; }
+function clampActor() { const ar = actorRect(); actor.x = Math.max(0, Math.min(worldWidth() - ar.w, actor.x)); actor.y = Math.max(0, Math.min(groundY() - ar.h, actor.y)); }
+// Camera update
+function updateCamera(seconds = 0, pushActor = false) {
+  const rect = actorRect();
+  const next = VIEWPORT.updateCamera({cameraX, actorX:actor.x, actorWidth:rect.w,
+    canvasWidth:canvas.width, maxWorldWidth:worldWidth(), running:true, seconds,
+    follow:pm.cameraFollow !== false, autoScroll:pm.autoScroll === true,
+    scrollSpeed:CORE.physics(pm).scrollSpeed, smoothingAlpha:CORE.smoothingAlpha});
+  cameraX = next.cameraX;
+  if (pushActor && next.actorPush > 0) actor.x = Math.max(0, Math.min(worldWidth() - rect.w, actor.x + next.actorPush));
+}
+function drawImageFrame(frame, x, y, w, h, flip = false) {
+  const img = images[String(frame)];
+  if (!img) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (flip) { ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, w, h); }
+  else ctx.drawImage(img, x, y, w, h);
+  ctx.restore();
+}
+function drawSpriteFrame(frame, x, y, metrics, flip = false, actorOnly = false) {
+  const img = metrics?.image;
+  if (!img || !metrics) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (flip) {
+    ctx.translate(x + metrics.w, y);
+    ctx.scale(-1, 1);
+    if (metrics.cropped) ctx.drawImage(img, metrics.sx, metrics.sy, metrics.sw, metrics.sh, 0, 0, metrics.w, metrics.h);
+    else ctx.drawImage(img, 0, 0, metrics.w, metrics.h);
+  } else if (metrics.cropped) ctx.drawImage(img, metrics.sx, metrics.sy, metrics.sw, metrics.sh, x, y, metrics.w, metrics.h);
+  else ctx.drawImage(img, x, y, metrics.w, metrics.h);
+  ctx.restore();
+}
+function drawSceneBase() {
+  ctx.fillStyle = GAME.sceneBackground || "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+function parallaxCameraX() {
+  return cameraX;
+}
+function drawLayer(layer) {
+  if (!layer || layer.visible === false || layer.frame < 0 || !images[String(layer.frame)]) return;
+  const img = images[String(layer.frame)];
+  if (layer.role === "overlay") {
+    const ratio = Math.max(canvas.width / img.width, canvas.height / img.height);
+    const w = Math.max(1, Math.round(img.width * ratio));
+    const h = Math.max(1, Math.round(img.height * ratio));
+    const x = Math.round((canvas.width - w) / 2);
+    const y = Math.round((canvas.height - h) / 2);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(Number(layer.opacity ?? 1), 1));
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+    return;
+  }
+  const sc = Math.max(0.5, Math.min(Number(layer.scale) || 3, 32));
+  const parallax = Number.isFinite(Number(layer.parallax)) ? Number(layer.parallax) : 0;
+  const opacity = Math.max(0, Math.min(Number(layer.opacity ?? 1), 1));
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.imageSmoothingEnabled = false;
+  if (layer.repeatX !== false || layer.fit === "tile") {
+    const w = Math.max(1, Math.round(img.width * sc));
+    const h = Math.max(1, Math.round(img.height * sc));
+    const y = Math.round(Number.isFinite(Number(layer.y)) ? Number(layer.y) : 0);
+    const offset = ((parallaxCameraX() * parallax) % w + w) % w;
+    for (let x = -offset - w; x < canvas.width + w; x += w) ctx.drawImage(img, Math.round(x), y, w, h);
+    ctx.restore();
+    return;
+  }
+  const fit = layer.fit || "cover";
+  const ratio = fit === "stretch" ? null : fit === "contain" ? Math.min(canvas.width / img.width, canvas.height / img.height) : Math.max(canvas.width / img.width, canvas.height / img.height);
+  const w = fit === "stretch" ? canvas.width : Math.max(1, Math.round(img.width * ratio));
+  const h = fit === "stretch" ? canvas.height : Math.max(1, Math.round(img.height * ratio));
+  const x = Math.round((canvas.width - w) / 2 - parallaxCameraX() * parallax);
+  const y = Number.isFinite(Number(layer.y)) ? Math.round(Number(layer.y)) : (fit === "stretch" ? 0 : Math.round((canvas.height - h) / 2));
+  const shouldRepeatCover = fit !== "stretch" && layer.repeatX === true;
+  if (shouldRepeatCover) {
+    const offset = ((parallaxCameraX() * parallax - (canvas.width - w) / 2) % w + w) % w;
+    for (let drawX = -offset - w; drawX < canvas.width + w; drawX += w) ctx.drawImage(img, Math.round(drawX), y, w, h);
+  } else {
+    ctx.drawImage(img, x, y, w, h);
+  }
+  ctx.restore();
+}
+function drawTiledImage(img, y, sc, parallax, opacity = 1) {
+  const w = Math.max(1, Math.round(img.width * sc));
+  const h = Math.max(1, Math.round(img.height * sc));
+  const offset = ((parallaxCameraX() * parallax) % w + w) % w;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(Number(opacity ?? 1), 1));
+  ctx.imageSmoothingEnabled = false;
+  for (let x = -offset - w; x < canvas.width + w; x += w) ctx.drawImage(img, Math.round(x), Math.round(y), w, h);
+  ctx.restore();
+}
+function drawRepeatedImage(img, y, w, h, parallax, opacity = 1) {
+  const offset = ((parallaxCameraX() * parallax) % w + w) % w;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(Number(opacity ?? 1), 1));
+  ctx.imageSmoothingEnabled = false;
+  for (let x = -offset - w; x < canvas.width + w; x += w) ctx.drawImage(img, Math.round(x), Math.round(y), w, h);
+  ctx.restore();
+}
+function drawBackground() {
+  drawSceneBase();
+  const bg = Number(pm.backgroundFrame);
+  const img = images[String(bg)];
+  if (img) {
+    const mode = pm.backgroundScale || "cover";
+    if (mode === "stretch") ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    else if (mode === "tile") drawTiledImage(img, 0, Math.max(1, scale()), 0.22, 1);
+    else {
+      const ratio = mode === "contain" ? Math.min(canvas.width / img.width, canvas.height / img.height) : Math.max(canvas.width / img.width, canvas.height / img.height);
+      const w = Math.max(1, Math.round(img.width * ratio));
+      const h = Math.max(1, Math.round(img.height * ratio));
+      const y = Math.round((canvas.height - h) / 2);
+      drawRepeatedImage(img, y, w, h, 0.08, 1);
+    }
+  }
+  const voxelBackdrop = VOXEL.findAsset(rootPlayMode.voxelAssets || [], { voxelAssetId: pm.voxelBackgroundAssetId });
+  if (voxelBackdrop) VOXEL.drawBackdrop(ctx, VOXEL.getCanvas(voxelBackdrop, pm.voxelBackgroundYaw, document, "", "background"), canvas.width, canvas.height, pm.backgroundScale, cameraX);
+  sceneLayers.filter(layer => (layer.role || "background") === "background").forEach(drawLayer);
+  const scenery = images[String(pm.sceneryFrame)];
+  if (scenery) drawTiledImage(scenery, Number(pm.sceneryY) || 0, Math.max(0.5, Math.min(Number(pm.sceneryScale) || 3, 32)), Math.max(-4, Math.min(Number(pm.scenerySpeed) || 0.45, 4)), 1);
+}
+function drawLayers(role) { sceneLayers.filter(layer => (layer.role || "background") === role).forEach(drawLayer); }
+function characters() { return (pm.dialogue && pm.dialogue.characters) || []; }
+function lines() { return (pm.dialogue && pm.dialogue.lines) || []; }
+function characterById(id) { return characters().find(c => c.id === id) || characters()[0] || {}; }
+function textLineMessage(index) { const line = lines()[Math.max(0, Number(index) || 0)] || {}; return String(line.text || ""); }
+function showNodeMessage(message, duration) { nodeMessageText = String(message || "").slice(0, 180); nodeMessageUntil = performance.now() + Math.max(900, Math.min(Number(duration) || 3600, 10000)); if (gameStatus && nodeMessageText) gameStatus.textContent = nodeMessageText; }
+function startDialogueAtLine(index, continuationId = "", seen = []) { dialogueContinuation = continuationId ? { id:String(continuationId), seen:[...seen] } : null; dialogueActive = true; activeCharacterId = "node-editor"; dialogueLine = Math.max(0, Math.min(Number(index) || 0, Math.max(0, lines().length - 1))); revealStart = performance.now(); revealChars = 0; }
+function moveActorBy(dx, dy) { actor.x += Number(dx) || 0; actor.y += Number(dy) || 0; actor.vx = 0; actor.vy = 0; clampActor(); }
+function setNodeCheckpoint() { nodeCheckpoint = { sceneId:currentSceneId, x:actor.x, y:actor.y }; showNodeMessage("Checkpoint set.", 1200); }
+function resetActorToCheckpoint() { ruleRandom = RULES.createSeededRandom(ruleSeed); sceneGeneration++; ruleQueue.clear(); const cp = nodeCheckpoint; if (cp?.sceneId && cp.sceneId !== currentSceneId) loadRuntimeScene(cp.sceneId, false, cp); const ar = actorRect(); dialogueContinuation = null; dialogueActive = false; activeCharacterId = ""; actor.x = cp && Number.isFinite(Number(cp.x)) ? Number(cp.x) : 24; actor.y = cp && Number.isFinite(Number(cp.y)) ? Number(cp.y) : groundY() - ar.h; actor.vx = 0; actor.vy = 0; actor.grounded = true; gameFinished = false; lastFrameTime = 0; CORE.resetSimulationClock(simulationClock); jumpHeld = false; CORE.resetJumpAssist(jumpAssist); clampActor(); cameraX = cp ? Math.max(0, Math.min(worldWidth() - canvas.width, actor.x - Math.round(canvas.width * .3))) : 0; if (gameStatus) gameStatus.textContent = "Returned to checkpoint."; }
+// Node runtime
+function nodeById(id) { return (nodeGraph.nodes || []).find(node => String(node.id) === String(id)); }
+function allowSceneRuleTransition() {
+  const now = performance.now();
+  sceneRuleTransitionTimes = sceneRuleTransitionTimes.filter(time => now - time < 1000);
+  if (sceneRuleTransitionTimes.length >= 12) return false;
+  sceneRuleTransitionTimes.push(now);
+  return true;
+}
+function executeNode(id, seen, generation = sceneGeneration) {
+  if (generation !== sceneGeneration) return;
+  const node = nodeById(id);
+  if (!node || seen.has(String(id)) || seen.size >= RULES.MAX_RULE_STEPS) return;
+  seen.add(String(id));
+  const result = RULES.evaluateNode(node, { variables:nodeVariables, inventory:nodeInventory }, { random:ruleRandom });
+  if (!result) return;
+  nodeVariables = result.state.variables;
+  nodeInventory = result.state.inventory;
+  let dialogueStarted = false;
+  result.effects.forEach(effect => {
+    if (effect.type === "message") showNodeMessage(Number(effect.textLine) >= 0 ? textLineMessage(effect.textLine) || effect.message || node.name : effect.message || node.name || "Message");
+    if (effect.type === "dialogue") {
+      dialogueStarted = true;
+      startDialogueAtLine(effect.line, effect.continuationId, seen);
+    }
+    if (effect.type === "checkpoint") setNodeCheckpoint();
+    if (effect.type === "moveActor") moveActorBy(effect.dx, effect.dy);
+    if (effect.type === "finish") { showNodeMessage(effect.message || "Finished."); gameFinished = true; actor.vx = 0; actor.vy = 0; }
+    if (effect.type === "scene") {
+      if (effect.sceneId && allowSceneRuleTransition()) loadRuntimeScene(effect.sceneId, true);
+      else if (effect.sceneId) showNodeMessage("Scene transition loop stopped.", 2200);
+    }
+    if (effect.type === "playSound") playRuntimeAudio(effect.assetId, effect.volume, effect.loop);
+    if (effect.type === "stopSound") stopRuntimeAudio(effect.scope);
+  });
+  if (generation !== sceneGeneration) return;
+  if (!dialogueStarted && result.nextId) {
+    if (result.delayMs) ruleQueue.schedule(result.nextId, seen, generation, result.delayMs, tick);
+    else executeNode(result.nextId, seen, generation);
+  }
+}
+function runNodeEvent(type, payload) {
+  const generation = sceneGeneration;
+  const matches = (nodeGraph.nodes || []).filter(node => RULES.eventMatches(node, type, payload, currentSceneId));
+  for (const node of matches) {
+    if (generation !== sceneGeneration) break;
+    executeNode(node.next || "", new Set([String(node.id)]), generation);
+  }
+}
+function syncNodeTriggers() {
+  const actorTouch = expandedRect(actorRect(), 8);
+  const entered = new Set();
+  const fired = new Set();
+  props.forEach((prop, index) => {
+    if (!rectsOverlap(actorTouch, propRect(prop))) return;
+    const triggerId = String(prop.nodeTriggerId || "prop-" + (index + 1));
+    const ids = [triggerId, "prop-" + (index + 1), "prop-" + index, "any"];
+    ids.forEach(id => entered.add(id));
+    if (!nodeEntered.has(triggerId) && !fired.has(triggerId)) {
+      fired.add(triggerId);
+      runNodeEvent("triggerEnter", { id:triggerId, name:triggerId, ids, prop });
+    }
+  });
+  nodeEntered = entered;
+}
+function startDialogue(character) {
+  if (!character) return;
+  dialogueContinuation = null;
+  dialogueActive = true;
+  activeCharacterId = character.id || "";
+  dialogueLine = Math.max(0, Math.min(Number(character.startLine) || 0, Math.max(0, lines().length - 1)));
+  revealStart = performance.now();
+  revealChars = 0;
+}
+function activeInteractionCharacter() {
+  const box = actorRect();
+  const reach = Math.max(28, box.w);
+  const near = { x:box.x - reach, y:box.y - reach / 2, w:box.w + reach * 2, h:box.h + reach };
+  let best = null;
+  let bestDist = Infinity;
+  props.forEach(prop => {
+    if (!prop.dialogueCharacterId) return;
+    const c = characterById(prop.dialogueCharacterId);
+    const r = propRect(prop);
+    if (!rectsOverlap(near, r)) return;
+    const dist = Math.abs((r.x + r.w / 2) - (box.x + box.w / 2));
+    if (dist < bestDist) { best = c; bestDist = dist; }
+  });
+  if (best) return best;
+  const actorCenter = actor.x + box.w / 2;
+  const slots = { left:0.24, center:0.5, right:0.76 };
+  standaloneCharacters().forEach(character => {
+    const worldX = worldWidth() * (slots[character.position] || 0.5);
+    const dist = Math.abs(worldX - actorCenter);
+    if (dist < bestDist) { best = character; bestDist = dist; }
+  });
+  return best && bestDist <= Math.max(96, canvas.width * .2) ? best : null;
+}
+function interactionCharacters() { return characters().filter(c => c && c.role !== "actor" && c.visible !== false); }
+function standaloneCharacters() {
+  const assigned = new Set(props.map(prop => prop.dialogueCharacterId).filter(Boolean));
+  return interactionCharacters().filter(character => !assigned.has(character.id));
+}
+function drawSceneCharacters() {
+  const slots = { left:0.24, center:0.5, right:0.76 };
+  const ground = groundY();
+  standaloneCharacters().forEach(character => {
+    const sc = Math.max(1, Math.min(Number(character.scale) || 3, 16));
+    const metrics = objectMetrics(character.frame, sc);
+    if (!metrics.image) return;
+    const worldX = worldWidth() * (slots[character.position] || 0.5) - metrics.w / 2;
+    const x = screenX(worldX);
+    const y = Math.round(ground - metrics.h);
+    drawSpriteFrame(character.frame, x, y, metrics, Boolean(character.flip), false);
+  });
+}
+function runCharacterInteraction() {
+  const character = activeInteractionCharacter();
+  if (!character) return;
+  const matching = (nodeGraph.nodes || []).filter(node => RULES.eventMatches(node, "characterInteract", { id: character.id, name: character.name }, currentSceneId));
+  if (matching.length) {
+    matching.forEach(node => executeNode(node.next || "", new Set([String(node.id)])));
+    return;
+  }
+  startDialogue(character);
+}
+function advanceDialogue() {
+  if (!dialogueActive) { runCharacterInteraction(); return; }
+  const line = lines()[dialogueLine] || {};
+  const len = String(line.text || "").length;
+  if (revealChars < len && !preferences.reduceMotion && preferences.dialogueSpeed!==0 && pm.dialogue?.typewriter!==false) { revealChars = len; return; }
+  const nextLine = Number(line.nextLine);
+  if (Number.isFinite(nextLine) && nextLine >= 0 && nextLine < lines().length) { dialogueLine = nextLine; revealStart = performance.now(); revealChars = 0; }
+  else { const complete = dialogueContinuation; dialogueContinuation = null; dialogueActive = false; activeCharacterId = ""; if (complete?.id) window.setTimeout(() => executeNode(complete.id, new Set(complete.seen), sceneGeneration), 0); }
+}
+function drawDialogue() {
+  if (!dialogueActive || !lines().length) return;
+  const line = lines()[dialogueLine] || {};
+  const ch = characterById(line.characterId || activeCharacterId);
+  const text = String(line.text || "");
+  if ((pm.dialogue || {}).typewriter === false || preferences.reduceMotion || preferences.dialogueSpeed===0) revealChars = text.length;
+  else if (!sessionReplaying) revealChars = Math.min(text.length, Math.max(revealChars, Math.floor((performance.now() - revealStart) / preferences.dialogueSpeed)));
+  const margin = Math.max(8, Math.round(canvas.width * (Number(ui.dialogueMargin) || .035)));
+  const boxH = Math.max(72, Math.round(canvas.height * (Number(ui.dialogueBoxHeight) || .28)));
+  const boxY = canvas.height - boxH - margin;
+  const portrait = ui.dialoguePortrait !== false ? Math.max(44, Math.min(120, boxH - 28)) : 0;
+  ctx.fillStyle = ui.dialogueBoxColor || "rgba(15,15,15,.94)";
+  ctx.strokeStyle = ui.dialogueBorderColor || ui.dialogueInkColor || "#f7f0da";
+  ctx.lineWidth = Math.max(0, Math.min(Number(ui.dialogueBorderWidth) || 4, 16));
+  ctx.fillRect(margin, boxY, canvas.width - margin * 2, boxH);
+  ctx.strokeRect(margin, boxY, canvas.width - margin * 2, boxH);
+  if (ui.dialoguePortrait !== false) {
+    const portraitFrame = line.frame ?? ch.frame ?? 0;
+    const portraitMetrics = objectMetrics(portraitFrame, 1);
+    drawSpriteFrame(portraitFrame, margin + 12, boxY + 14, Object.assign({}, portraitMetrics, { w:portrait, h:portrait }), false, false);
+  }
+  ctx.fillStyle = ui.dialogueInkColor || "#f7f0da";
+  ctx.font = "900 " + Math.max(8, Math.min(Number(ui.dialogueNameSize) || 16, 32)) + "px " + (ui.dialogueFont || "system-ui, sans-serif");
+  const textX = margin + (ui.dialoguePortrait !== false ? portrait + 28 : 16);
+  ctx.fillText(line.speaker || ch.name || "Character", textX, boxY + 28);
+  ctx.font = "800 " + Math.max(8, Math.min(Number(ui.dialogueTextSize) || 15, 30)) + "px " + (ui.dialogueFont || "system-ui, sans-serif");
+  const maxTextWidth = canvas.width - textX - margin - 16;
+  const wrapped = [];
+  text.slice(0, revealChars).split(/\r?\n/).forEach(sourceLine => {
+    const words = sourceLine.split(/\s+/).filter(Boolean);
+    let row = "";
+    words.forEach(word => {
+      const test = row ? row + " " + word : word;
+      if (ctx.measureText(test).width <= maxTextWidth || !row) { row = test; return; }
+      wrapped.push(row);
+      row = word;
+      while (ctx.measureText(row).width > maxTextWidth && row.length > 1) {
+        let cut = row.length - 1;
+        while (cut > 1 && ctx.measureText(row.slice(0, cut)).width > maxTextWidth) cut--;
+        wrapped.push(row.slice(0, cut));
+        row = row.slice(cut);
+      }
+    });
+    wrapped.push(row);
+  });
+  ctx.textBaseline = "alphabetic";
+  wrapped.slice(0, 4).forEach((part, i) => ctx.fillText(part || " ", textX, boxY + 56 + i * Math.round((Number(ui.dialogueTextSize) || 15) * 1.45)));
+  if (ui.dialogueCounter !== false) {
+    ctx.font = "900 12px " + (ui.dialogueFont || "system-ui, sans-serif");
+    ctx.fillText((dialogueLine + 1) + "/" + lines().length, canvas.width - margin - 44, boxY + boxH - 14);
+  }
+}
+function drawNodeMessage() {
+  if (!nodeMessageText || performance.now() > nodeMessageUntil) return;
+  const margin = 12;
+  const y = 38;
+  const boxH = 48;
+  ctx.fillStyle = "rgba(15,15,15,.94)";
+  ctx.strokeStyle = ui.dialogueBorderColor || ui.dialogueInkColor || "#f7f0da";
+  ctx.lineWidth = 4;
+  ctx.fillRect(margin, y, canvas.width - margin * 2, boxH);
+  ctx.strokeRect(margin, y, canvas.width - margin * 2, boxH);
+  ctx.fillStyle = ui.dialogueInkColor || "#f7f0da";
+  ctx.font = "900 15px " + (ui.dialogueFont || "system-ui, sans-serif");
+  const words = nodeMessageText.split(/\s+/).filter(Boolean);
+  const rows = [];
+  let row = "";
+  words.forEach(word => {
+    const test = row ? row + " " + word : word;
+    if (ctx.measureText(test).width > canvas.width - margin * 2 - 20 && row) { rows.push(row); row = word; }
+    else row = test;
+  });
+  if (row) rows.push(row);
+  rows.slice(0, 2).forEach((part, index) => ctx.fillText(part, margin + 10, y + 21 + index * 17));
+}
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  drawBackground();
+  ctx.globalAlpha = 1;
+  const drawObjectsAtDepth = front => props.forEach(prop => {
+    if ((prop.voxelInFront === true) !== front || propCollected(prop)) return;
+    const propScale = Math.max(1, Math.min(Number(prop.scale) || scale(), 16));
+    const voxelMetrics = voxelPropMetrics(prop);
+    const metrics = voxelMetrics || objectMetrics(Number(prop.frame) || 0, propScale);
+    const p = PIECES.position(prop, tick, worldWidth(), {actorX:actor.x + actorMetrics().w/2, actorY:actor.y, ...componentNavigationContext(prop)});
+    const x = screenX(p.x);
+    if (x + metrics.w < -8 || x > canvas.width + 8) return;
+    ctx.globalAlpha = propOpen(prop) ? 0.28 : 1;
+    if (voxelMetrics) ctx.drawImage(voxelMetrics.canvas, x, Math.round(p.y), metrics.w, metrics.h);
+    else { const alternate = PIECES.frame(prop, tick); const animated = alternate === prop.frame ? metrics : objectMetrics(alternate, propScale); drawSpriteFrame(alternate, x, Math.round(p.y), {...animated, w:metrics.w, h:metrics.h}, p.facing < 0, false); }
+  });
+  drawObjectsAtDepth(false);
+  ctx.globalAlpha = 1;
+  drawSceneCharacters();
+  ctx.globalAlpha = 1;
+  const moving = Math.abs(actor.vx) > .08;
+  const selection = CORE.frameSelection(actor, pm, tick);
+  const frame = selection.frame;
+  const poseField = !actor.grounded ? "voxelJumpPoseId" : moving ? "voxelWalkPoseId" : "voxelIdlePoseId";
+  const metrics = actorMetrics(frame, poseField);
+  const baseMetrics = actorMetrics();
+  const actorY = Math.round(actor.y + baseMetrics.h - metrics.h);
+  if (metrics.voxel) {
+    ctx.save();
+    if (selection.flip) { ctx.translate(screenX(actor.x) + metrics.w, actorY); ctx.scale(-1, 1); ctx.drawImage(metrics.canvas, 0, 0, metrics.w, metrics.h); }
+    else ctx.drawImage(metrics.canvas, screenX(actor.x), actorY, metrics.w, metrics.h);
+    ctx.restore();
+  } else drawSpriteFrame(frame, screenX(actor.x), actorY, metrics, selection.flip, true);
+  drawObjectsAtDepth(true);
+  ctx.globalAlpha = 1;
+  drawLayers("foreground");
+  drawLayers("overlay");
+  drawDialogue();
+  drawNodeMessage();
+}
+// Session bridge
+function sessionCapture() {
+  return { sceneId:currentSceneId, mode:"sidescroller", actor:{...actor}, camera:{x:cameraX},
+    variables:nodeVariables, inventory:nodeInventory, checkpoint:nodeCheckpoint,
+    randomState:ruleRandom.getState(), tick, queue:ruleQueue.snapshot(tick,sceneGeneration),
+    entered:[...nodeEntered], finished:gameFinished,
+    dialogue:{active:dialogueActive,line:dialogueLine,characterId:activeCharacterId,
+      continuationId:dialogueContinuation?.id||"",continuationSeen:dialogueContinuation?.seen||[],revealChars},
+    message:performance.now()<nodeMessageUntil?nodeMessageText:"" };
+}
+function sessionApply(value, replay = false) {
+  if (!value || value.sceneId !== currentSceneId) return false;
+  sessionReplaying = replay;
+  nodeVariables = {...value.variables}; nodeInventory = [...value.inventory];
+  nodeCheckpoint = value.checkpoint; ruleRandom.setState(value.randomState);
+  Object.assign(actor, value.actor); clampActor(); cameraX = Math.max(0, Math.min(worldWidth()-canvas.width,Number(value.camera.x)||0));
+  tick = value.tick; nodeEntered = new Set(value.entered||[]); gameFinished=Boolean(value.finished);
+  dialogueActive=Boolean(value.dialogue.active); dialogueLine=value.dialogue.line;
+  activeCharacterId=value.dialogue.characterId; revealChars=value.dialogue.revealChars||0; revealStart=performance.now();
+  dialogueContinuation=value.dialogue.continuationId ?
+    {id:value.dialogue.continuationId,seen:value.dialogue.continuationSeen||[]} : null;
+  nodeMessageText=value.message||""; nodeMessageUntil=performance.now()+1500;
+  ruleQueue.restore(replay?[]:value.queue,tick,sceneGeneration);
+  CORE.resetSimulationClock(simulationClock); Object.keys(keys).forEach(k=>delete keys[k]);
+  if (gameStatus) gameStatus.textContent=replay?"Replaying recording.":"Saved game restored.";
+  return true;
+}
+function sessionRestore(value,replay=false) {
+  const state=SESSION.snapshot(value,Object.fromEntries(runtimeScenes.map(scene=>[scene.id,"sidescroller"])));
+  if(state.sceneId!==currentSceneId)loadRuntimeScene(state.sceneId,false);
+  return sessionApply(state,replay);
+}
+function sessionStartStandalone() {
+  if(window.__PB_HYBRID_STATE__)return;
+  INPUT.mountPreferences(document,preferences,value=>{preferences=value;Object.keys(keys).forEach(key=>delete keys[key]);});
+  const modes=Object.fromEntries(runtimeScenes.map(scene=>[scene.id,"sidescroller"]));
+  if(!Object.keys(modes).length)modes[currentSceneId]="sidescroller";
+  const controller=SESSION_UI.mount({session:SESSION,document,window,capture:sessionCapture,
+    restore:sessionRestore,recordEnabled:enabled=>{sessionRecording=enabled;},sceneModes:modes,
+    gameId:GAME.projectId||[GAME.title,...Object.keys(modes)].join("|"),legacyGameId:[GAME.title,...Object.keys(modes)].join("|")});
+  standaloneSessionHook=(type,details)=>controller.receive(type,details);
+}
+function sessionSend(type, details = {}) {
+  if (window.__PB_HYBRID_STATE__) window.parent.postMessage({tag:"pixelbug-session-v1",type,...details,generation:window.__PB_HYBRID_STATE__.generation},"*");
+  else standaloneSessionHook?.(type,details);
+}
+window.addEventListener("message", event => {
+  if (!window.__PB_HYBRID_STATE__ || event.source !== window.parent || event.data?.tag !== "pixelbug-session-v1" || event.data.generation!==window.__PB_HYBRID_STATE__.generation) return;
+  const request=event.data;
+  if(request.type==="preferences"){preferences=INPUT.preferences(request.value);Object.keys(keys).forEach(key=>delete keys[key]);return;}
+  if (request.type==="snapshot") sessionSend("snapshot",{requestId:request.requestId,state:sessionCapture()});
+  if (request.type==="record") {sessionRecording=request.enabled===true; if(sessionRecording)sessionSend("frame",{state:sessionCapture()});}
+  if (request.type==="replay" && request.state) sessionApply(request.state,true);
+});
+function simulateTick() {
+  if (sessionReplaying) return;
+  const seconds = CORE.FIXED_STEP_SECONDS;
+  const now = performance.now();
+  const baseMetrics = actorMetrics();
+  const w = baseMetrics.w;
+  const h = baseMetrics.h;
+  const gamepad = readGamepad();
+  const left = INPUT.held(keys,preferences,"left") || gamepad.left;
+  const right = INPUT.held(keys,preferences,"right") || gamepad.right;
+  const jump = INPUT.held(keys,preferences,"jump") || INPUT.held(keys,preferences,"up") || gamepad.jump || gamepad.up;
+  if (gamepad.interact && !gamepadInteractPressed) advanceDialogue();
+  gamepadInteractPressed = gamepad.interact;
+  if (gameFinished) { actor.vx = 0; actor.vy = 0; return; }
+  const physics = CORE.physics(pm);
+  actor.vx = CORE.horizontalVelocity(actor.vx,
+    dialogueActive ? 0 : (right && !left ? 1 : left && !right ? -1 : 0), physics.moveSpeed, seconds, pm);
+  if (actor.vx) actor.facing = actor.vx > 0 ? 1 : -1;
+  const justJumped = CORE.assistedJump(jumpAssist, jump, actor.grounded, dialogueActive);
+  jumpHeld = Boolean(jump);
+  if (justJumped && !dialogueActive) { actor.vy = -physics.jumpSpeed; actor.grounded = false; }
+  actor.vy = CORE.advanceVelocity(CORE.releasedJumpVelocity(actor.vy, jump, pm), physics.gravity, seconds);
+  actor.grounded = false;
+  actor.x = Math.max(0, Math.min(worldWidth() - w, CORE.advanceAxis(actor.x, actor.vx, seconds)));
+  let box = actorRect();
+  const portal = now >= transitionCooldownUntil ? props.find(prop => prop?.targetSceneId && rectsOverlap(box, propRect(prop))) : null;
+  if (portal && loadRuntimeScene(portal.targetSceneId, true,
+      PORTAL.entry(portal, runtimeScenes.find(scene => scene.id === portal.targetSceneId)))) return;
+  solidRuntimeProps().forEach(prop => { const r = propRect(prop); if (!rectsOverlap(box, r)) return; if (actor.vx > 0) actor.x = r.x - w; if (actor.vx < 0) actor.x = r.x + r.w; actor.vx = 0; box = actorRect(); });
+  actor.y = CORE.advanceAxis(actor.y, actor.vy, seconds);
+  box = actorRect();
+  solidRuntimeProps().forEach(prop => { const r = propRect(prop); if (!rectsOverlap(box, r)) return; if (actor.vy > 0) { actor.y = r.y - h; actor.grounded = true; } if (actor.vy < 0) actor.y = r.y + r.h; actor.vy = 0; box = actorRect(); });
+  if (actor.y + h >= groundY()) { actor.y = groundY() - h; actor.vy = 0; actor.grounded = true; }
+  updateCamera(seconds, true);
+  tick++;
+  for (const ready of ruleQueue.takeReady(tick, sceneGeneration)) executeNode(ready.id, new Set(ready.seen), ready.generation);
+  syncNodeTriggers();
+  if (sessionRecording && tick % 2 === 0) sessionSend("frame",{state:sessionCapture()});
+}
+function step(now = performance.now()) {
+  CORE.advanceSimulationClock(simulationClock, now, simulateTick);
+  draw();
+  const line=dialogueActive?lines()[dialogueLine]:null;
+  accessibility.observe({scene:(pm.name||currentSceneId)+". 2D world.",dialogue:line?(line.speaker||characterById(line.characterId||activeCharacterId)?.name||"Character")+": "+String(line.text||""):"",inventory:accessibleInventory(nodeInventory,sessionReplaying),replay:sessionReplaying});
+  requestAnimationFrame(step);
+}
+canvas.addEventListener("pointerdown", unlockRuntimeAudio);
+window.addEventListener("keydown", event => {
+  if(sessionReplaying||event.target?.closest?.("button,input,select,textarea,summary,a"))return;
+  const action=INPUT.actionFor(event.code,preferences);if(!action)return;
+  unlockRuntimeAudio();event.preventDefault();
+  if(action==="reset"){if(!event.repeat)resetActorToCheckpoint();return;}
+  if(action==="interact"){if(!gameFinished&&!event.repeat)advanceDialogue();return;}
+  keys[event.code]=true;
+});
+window.addEventListener("keyup", event => { keys[event.code] = false; });
+window.addEventListener("blur",()=>Object.keys(keys).forEach(key=>delete keys[key]));
+window.addEventListener("pagehide", () => stopRuntimeAudio("all"), { once:true });
+loadImages().then(() => { if (runtimeScenes.length) loadRuntimeScene(currentSceneId, false, window.__PB_HYBRID_STATE__?.entry || null); else { startSceneAudio(); actor.y = groundY() - actorMetrics().h; } canvas.focus();
+  const resume=window.__PB_HYBRID_STATE__?.resume;
+  if (resume) sessionApply(resume,window.__PB_HYBRID_STATE__?.replay===true);
+  else runNodeEvent("sceneStart", { sceneId:currentSceneId });
+  sessionSend("ready",{sceneId:currentSceneId,state:sessionCapture()});
+  sessionStartStandalone();
+  requestAnimationFrame(step); });
+</script>
+</body>
+</html>
