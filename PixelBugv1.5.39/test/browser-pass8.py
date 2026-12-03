@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         page.set_content(markup,wait_until='domcontentloaded')
         for css in ['styles.css','styles-workspaces.css']:
             page.add_style_tag(content=(ROOT/css).read_text(encoding='utf8'))
-        page.evaluate('''() => {const m=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}});window.pixelBug={getSessionRecovery:async()=>null};}''')
+        page.evaluate('''() => {const m=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}});window.pixelBug={getSessionRecovery:async()=>null,saveRecovery:async()=>({ok:true})};}''')
         for file in scripts:page.add_script_tag(content=(ROOT/file.removeprefix('./')).read_text(encoding='utf8'))
         page.wait_for_timeout(200)
         assert not errors,errors

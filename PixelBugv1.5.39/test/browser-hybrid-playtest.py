@@ -105,8 +105,8 @@ with TemporaryDirectory() as temp:
         assert page.evaluate('SESSION_PROJECT_ID')=='project-maintenance-fixture'
         page.evaluate('''() => {const script=document.createElement("script");script.textContent="window.untrustedScriptRan=true";document.body.append(script);}''')
         assert page.evaluate('window.untrustedScriptRan === undefined')
-        page.get_by_role('button',name='Accessibility and controls',exact=True).press('Enter')
-        page.get_by_label('Left',exact=True).select_option('KeyJ')
+        page.get_by_role('button',name='Controls',exact=True).press('Enter')
+        page.locator('[data-control=left]').click();page.keyboard.press('j')
         until(page,'preferences.bindings.left === "KeyJ"')
         until(child,'preferences.bindings.left === "KeyJ"')
         assert child.evaluate('INPUT.actionFor("KeyJ",preferences)')=='left'

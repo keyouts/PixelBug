@@ -69,7 +69,7 @@ canvas { display:block; width:100%; height:100%; image-rendering:pixelated; outl
 .help { width:min(100%, ${payload.exportWidth}px); margin:16px auto 0; padding:12px 14px; border:3px solid var(--edge); background:var(--panel); box-shadow:5px 5px 0 var(--edge); font-weight:800; line-height:1.45; }
 kbd { background:var(--accent); color:#111; border:2px solid var(--edge); padding:1px 5px; box-shadow:2px 2px 0 var(--edge); }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-</style>
+${playInput.preferenceStyles}</style>
 </head>
 <body>
 <main class="wrap">
@@ -100,7 +100,10 @@ function accessibleInventory(items,replay){
   if(!replay&&key!==lastAnnouncedInventory){lastAnnouncedInventory=key;sessionSend("inventory",{sceneId:currentSceneId,inventory:items});}
   return [];
 }
-let preferences=INPUT.preferences(window.__PB_HYBRID_STATE__?.preferences,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true);
+const preferenceGameId=GAME.projectId||[GAME.title,...(GAME.playMode?.scenes||[]).map(scene=>scene.id)].join("|");
+let preferences=window.__PB_HYBRID_STATE__?INPUT.preferences(window.__PB_HYBRID_STATE__.preferences):INPUT.loadPreferences(window,preferenceGameId,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true);
+function refreshControlHelp(){const help=document.getElementById("game-help");if(help)help.textContent=INPUT.helpText(preferences,false);}
+refreshControlHelp();
 const canvas = document.getElementById("game");
 const gameStatus = document.getElementById("game-status");
 const ctx = canvas.getContext("2d", { alpha:false });
@@ -808,7 +811,7 @@ function sessionRestore(value,replay=false) {
 }
 function sessionStartStandalone() {
   if(window.__PB_HYBRID_STATE__)return;
-  INPUT.mountPreferences(document,preferences,value=>{preferences=value;Object.keys(keys).forEach(key=>delete keys[key]);});
+  INPUT.mountPreferences(document,preferences,value=>{preferences=value;Object.keys(keys).forEach(key=>delete keys[key]);refreshControlHelp();return INPUT.savePreferences(window,preferenceGameId,value);},false,{onOpen:()=>Object.keys(keys).forEach(key=>delete keys[key])});
   const modes=Object.fromEntries(runtimeScenes.map(scene=>[scene.id,"sidescroller"]));
   if(!Object.keys(modes).length)modes[currentSceneId]="sidescroller";
   const controller=SESSION_UI.mount({session:SESSION,document,window,capture:sessionCapture,
@@ -823,7 +826,7 @@ function sessionSend(type, details = {}) {
 window.addEventListener("message", event => {
   if (!window.__PB_HYBRID_STATE__ || event.source !== window.parent || event.data?.tag !== "pixelbug-session-v1" || event.data.generation!==window.__PB_HYBRID_STATE__.generation) return;
   const request=event.data;
-  if(request.type==="preferences"){preferences=INPUT.preferences(request.value);Object.keys(keys).forEach(key=>delete keys[key]);return;}
+  if(request.type==="preferences"){preferences=INPUT.preferences(request.value);Object.keys(keys).forEach(key=>delete keys[key]);refreshControlHelp();return;}
   if (request.type==="snapshot") sessionSend("snapshot",{requestId:request.requestId,state:sessionCapture()});
   if (request.type==="record") {sessionRecording=request.enabled===true; if(sessionRecording)sessionSend("frame",{state:sessionCapture()});}
   if (request.type==="replay" && request.state) sessionApply(request.state,true);
@@ -913,7 +916,7 @@ function buildHybridGameHtml(payload,nonce) {
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; media-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';"/>
 <title>${escapeHtml(payload.title || "PixelBug Hybrid Game")}</title>
-<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#182428;color:#f6f1e8;font-family:system-ui,sans-serif}main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:clamp(20px,4vw,30px)}iframe{width:100%;min-height:560px;height:min(90vh,860px);border:3px solid #829aa0;background:#182428}#hybrid-status{font-weight:700;min-height:1.5em}small{color:#bdd2d6}.session-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.session-controls button,.session-controls select{padding:8px;background:#354952;color:#fff;border:2px solid #a5c6c8;border-radius:5px}.session-controls button:focus-visible,.session-controls select:focus-visible{outline:3px solid #ffe073;outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}</style>
+<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#182428;color:#f6f1e8;font-family:system-ui,sans-serif}main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:clamp(20px,4vw,30px)}iframe{width:100%;min-height:560px;height:min(90vh,860px);border:3px solid #829aa0;background:#182428}#hybrid-status{font-weight:700;min-height:1.5em}small{color:#bdd2d6}.session-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.session-controls button,.session-controls select{padding:8px;background:#354952;color:#fff;border:2px solid #a5c6c8;border-radius:5px}.session-controls button:focus-visible,.session-controls select:focus-visible{outline:3px solid #ffe073;outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}${playInput.preferenceStyles}</style>
 </head><body><main><h1>${escapeHtml(payload.title || "PixelBug Hybrid Game")}</h1>
 <iframe id="runtime" title="PixelBug playable scene" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
 <p id="hybrid-status" role="status" aria-live="polite">Loading game…</p><p class="sr-only" id="hybrid-access-inventory" role="status" aria-atomic="true"></p>
@@ -933,7 +936,6 @@ function buildHybridGameHtml(payload,nonce) {
 </main><script nonce="${nonce}">
 const SESSION = ${sessionState.standaloneSource};
 const INPUT = ${playInput.standaloneSource};
-let preferences=INPUT.preferences({},window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true);
 const HYBRID_TEMPLATES = ${escapeScriptJson(documents)};
 const HYBRID_MODES = ${escapeScriptJson(modes)};
 const HYBRID_NAMES = ${escapeScriptJson(Object.fromEntries(scenes.map(scene=>[scene.id,scene.name||scene.id])))};
@@ -944,6 +946,7 @@ const sessionModes=HYBRID_MODES;
 const browserStorage=(()=>{try{return window.localStorage;}catch{return {getItem(){return null;},setItem(){throw new Error("Browser storage unavailable.");},removeItem(){}};}})();
 const LEGACY_PROJECT_ID=${escapeScriptJson([payload.title, ...scenes.map(scene => scene.id)].join("|"))};
 const SESSION_PROJECT_ID=${escapeScriptJson(payload.projectId || [payload.title, ...scenes.map(scene => scene.id)].join("|"))};
+let preferences=INPUT.loadPreferences(window,SESSION_PROJECT_ID,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true);
 const store=SESSION.createStorage(browserStorage,SESSION_PROJECT_ID);
 const legacyStore=LEGACY_PROJECT_ID!==SESSION_PROJECT_ID?SESSION.createStorage(browserStorage,LEGACY_PROJECT_ID):null;
 function confirmLegacy(){return window.confirm("Older saves identify projects only by title and scene list. This may belong to another project. Recover it here?");}
@@ -1163,7 +1166,7 @@ document.getElementById("record-file").onchange=async event=>{
     announceSession("Loaded replay with "+lastTape.frames.length+" frames.");}
   catch(error){errorSession(error);}finally{event.target.value="";}
 };
-INPUT.mountPreferences(document,preferences,value=>{preferences=value;runtime.contentWindow.postMessage({tag:"pixelbug-session-v1",generation:bridgeGeneration,type:"preferences",value},"*");});
+INPUT.mountPreferences(document,preferences,value=>{preferences=value;runtime.contentWindow.postMessage({tag:"pixelbug-session-v1",generation:bridgeGeneration,type:"preferences",value},"*");return INPUT.savePreferences(window,SESSION_PROJECT_ID,value);});
 openHybridScene(currentSceneId);
 </script></body></html>`;
 }
@@ -1181,7 +1184,7 @@ function buildVoxelGameHtml(payload,nonce) {
 main{width:min(100%,900px)}h1{font-size:clamp(18px,4vw,28px);margin:0 0 12px}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid #27333c;background:#aacbcc;outline:none;touch-action:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}canvas:focus-visible{outline:3px solid #ffd447;outline-offset:3px}p{line-height:1.5}kbd{border:1px solid #eee;border-radius:3px;padding:1px 5px}button{padding:9px 14px;border:2px solid #f7f2e9;border-radius:4px;background:#354952;color:#fff;font-weight:700;cursor:pointer}
 .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.hint{font-size:13px;color:#cbd9db}#status{min-height:1.5em}
-</style></head><body><main><h1>${escapeHtml(payload.title)}</h1>
+${playInput.preferenceStyles}</style></head><body><main><h1>${escapeHtml(payload.title)}</h1>
 <canvas id="game" width="${Math.max(160, Math.min(Number(payload.exportWidth)||640,4096))}" height="${Math.max(120,Math.min(Number(payload.exportHeight)||360,2160))}" tabindex="0" aria-label="Playable voxel-world game" aria-describedby="game-help"></canvas>
 <div class="controls"><button type="button" id="left">Rotate left</button><button type="button" id="right">Rotate right</button><button type="button" id="turntable" aria-pressed="false">Turntable: Off</button><button type="button" id="reset">Reset</button><button type="button" id="interact">Interact</button></div>
 <p id="game-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows move; <kbd>Space</kbd> jumps; <kbd>E</kbd> interacts or advances dialogue; <kbd>R</kbd> resets. Drag to orbit and tilt, scroll to zoom.</p>
@@ -1205,7 +1208,10 @@ function accessibleInventory(items,replay){
   if(!replay&&key!==lastAnnouncedInventory){lastAnnouncedInventory=key;sessionSend("inventory",{sceneId:currentSceneId,inventory:items});}
   return [];
 }
-let preferences=INPUT.preferences(window.__PB_HYBRID_STATE__?.preferences,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true);
+const preferenceGameId=GAME.projectId||[GAME.title,...(GAME.playMode?.scenes||[]).map(scene=>scene.id)].join("|");
+let preferences=window.__PB_HYBRID_STATE__?INPUT.preferences(window.__PB_HYBRID_STATE__.preferences):INPUT.loadPreferences(window,preferenceGameId,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true);
+function refreshControlHelp(){const help=document.getElementById("game-help");if(help)help.textContent=INPUT.helpText(preferences,true)+" Drag to orbit and tilt, scroll to zoom.";}
+refreshControlHelp();
 const rootPm = Object.assign({}, GAME.playMode || {}, window.__PB_HYBRID_STATE__?.playMode || {});
 const scenes = Array.isArray(rootPm.scenes) ? rootPm.scenes : [];
 let currentSceneId = rootPm.activeSceneId || scenes[0]?.id || "scene-main";
@@ -1429,7 +1435,7 @@ function sessionRestore(value,replay=false) {
 }
 function sessionStartStandalone(){
   if(window.__PB_HYBRID_STATE__)return;
-  INPUT.mountPreferences(document,preferences,value=>{preferences=value;Object.keys(keys).forEach(key=>delete keys[key]);},true);
+  INPUT.mountPreferences(document,preferences,value=>{preferences=value;Object.keys(keys).forEach(key=>delete keys[key]);refreshControlHelp();return INPUT.savePreferences(window,preferenceGameId,value);},true,{onOpen:()=>Object.keys(keys).forEach(key=>delete keys[key])});
   const modes=Object.fromEntries(scenes.map(scene=>[scene.id,"voxel3d"]));
   if(!Object.keys(modes).length)modes[currentSceneId]="voxel3d";
   const controller=SESSION_UI.mount({session:SESSION,document,window,capture:sessionCapture,
@@ -1444,7 +1450,7 @@ function sessionSend(type,details={}) {
 window.addEventListener("message",event=>{
   if(!window.__PB_HYBRID_STATE__||event.source!==window.parent||event.data?.tag!=="pixelbug-session-v1"||event.data.generation!==window.__PB_HYBRID_STATE__.generation)return;
   const request=event.data;
-  if(request.type==="preferences"){preferences=INPUT.preferences(request.value);Object.keys(keys).forEach(key=>delete keys[key]);return;}
+  if(request.type==="preferences"){preferences=INPUT.preferences(request.value);Object.keys(keys).forEach(key=>delete keys[key]);refreshControlHelp();return;}
   if(request.type==="snapshot")sessionSend("snapshot",{requestId:request.requestId,state:sessionCapture()});
   if(request.type==="record"){sessionRecording=request.enabled===true;if(sessionRecording)sessionSend("frame",{state:sessionCapture()});}
   if(request.type==="replay"&&request.state)sessionApply(request.state,true);
@@ -1481,7 +1487,6 @@ window.addEventListener("keydown",event=>{
 });
 window.addEventListener("keyup",event=>{keys[event.code]=false;});
 window.addEventListener("blur",()=>Object.keys(keys).forEach(key=>delete keys[key]));
-window.addEventListener("blur",()=>{Object.keys(keys).forEach(key=>delete keys[key]);});
 window.addEventListener("pagehide",()=>stopAudio(),{once:true});
 canvas.addEventListener("pointerdown",event=>{drag={id:event.pointerId,x:event.clientX,y:event.clientY};canvas.setPointerCapture?.(event.pointerId);});
 canvas.addEventListener("pointermove",event=>{

@@ -1500,6 +1500,23 @@ let playNodeMessageBox = null;
 let playNodeMessageTimer = 0;
 let playFrameRequest = null;
 let playKeys = {};
+const playInputPreferences = window.PixelBugPlayInputController;
+let playPreferences=playInputPreferences.loadPreferences(window,"editor",accessibilityPreferences.reduceMotion);
+let playPreferencesPanel=null;
+function syncPlayPreferencesHelp(){
+  const voxel=isPlayVoxelWorld(),controls=playInputPreferences.helpText(playPreferences,voxel);
+  const help=$("#play-canvas-help"),stageNote=$("#play-stage-controls-note");
+  const edit=voxel?"Choose a height layer and paint or erase cells. Place touch triggers or characters on selected cells. Alt-drag or middle-drag to orbit while editing; drag to orbit while running. ":"Click empty space to position an object. Click an object to select and drag it while editing. ";
+  if(help)help.textContent=edit+controls+" Tab to leave the canvas and reach the game tools.";
+  if(stageNote)stageNote.textContent=controls+(voxel?" Drag to orbit.":"");
+}
+function updatePlayPreferences(value){
+  playPreferences=playInputPreferences.preferences(value);
+  playKeys={};
+  syncPlayPreferencesHelp();
+  syncPlayVoxelTurntable();
+  return playInputPreferences.savePreferences(window,"editor",playPreferences);
+}
 let playActor = { x: 24, y: 96, vx: 0, vy: 0, grounded: true, facing: 1 };
 let voxelWorldActor = null;
 let voxelWorldLastCell = "";
@@ -3301,6 +3318,7 @@ function syncAccessibilityControls() {
   }
 }
 function updateAccessibilitySettings() {
+  const previousMotion=accessibilityPreferences.reduceMotion;
   accessibilityPreferences = AccessibilityPreferences.save({
     reduceMotion: Boolean(settingsReducedMotion?.checked),
     strongFocus: Boolean(settingsStrongFocus?.checked),
@@ -3319,6 +3337,7 @@ function updateAccessibilitySettings() {
     announceActions: Boolean(settingsAnnounceActions?.checked)
   });
   AccessibilityPreferences.apply(accessibilityPreferences);
+  if(previousMotion!==accessibilityPreferences.reduceMotion){updatePlayPreferences({...playPreferences,reduceMotion:accessibilityPreferences.reduceMotion});playPreferencesPanel?.sync(playPreferences);}
   syncAccessibilityControls();
   requestAnimationFrame(() => { editorCanvasMetricsCache = ""; drawCanvas(); });
   if (accessibilitySettingsStatus) accessibilitySettingsStatus.textContent = "Accessibility preferences updated.";
@@ -4906,19 +4925,19 @@ function drawPlayBackground() {
   return true;
 }
 function currentDialogueLine() {
-  normalizeProject();
+  if(!playRunning)normalizeProject();
   return state.playMode.dialogue.lines[state.playMode.dialogue.currentLine] || state.playMode.dialogue.lines[0];
 }
 function dialogueCharacterById(id) {
-  normalizeProject();
+  if(!playRunning)normalizeProject();
   return state.playMode.dialogue.characters.find(character => character.id === id) || state.playMode.dialogue.characters[0];
 }
 function dialogueCharacterExact(id) {
-  normalizeProject();
+  if(!playRunning)normalizeProject();
   return state.playMode.dialogue.characters.find(character => character.id === id) || null;
 }
 function selectedDialogueLineCharacter(line = currentDialogueLine()) {
-  normalizeProject();
+  if(!playRunning)normalizeProject();
   const selectedId = String(dialogueCharacterSelect?.value || "");
   const selected = state.playMode.dialogue.characters.find(character => character.id === selectedId);
   const assigned = state.playMode.dialogue.characters.find(character => character.id === line?.characterId);
@@ -5068,8 +5087,8 @@ function drawDialogueOverlay() {
   const textX = margin + (ui.dialoguePortrait ? portraitSize + 28 : 16);
   const textW = playCanvas.width - textX - margin - 16;
   const now = performance.now();
-  if (dialogue.typewriter !== false && !accessibilityPreferences.reduceMotion) {
-    dialogueRevealChars = Math.min(String(line.text || "").length, Math.floor((now - dialogueTypewriterStart) / 22));
+  if (dialogue.typewriter !== false && !playPreferences.reduceMotion && playPreferences.dialogueSpeed!==0) {
+    dialogueRevealChars = Math.min(String(line.text || "").length, Math.max(dialogueRevealChars, Math.floor((now - dialogueTypewriterStart) / playPreferences.dialogueSpeed)));
     if (dialogueRevealChars < String(line.text || "").length && !playRunning) requestAnimationFrame(drawPlayScene);
   } else {
     dialogueRevealChars = Infinity;
@@ -5107,12 +5126,12 @@ function drawDialogueOverlay() {
 }
 function isPlayVoxelWorld() { return state.playMode.worldType === "voxel3d"; }
 function syncPlayVoxelTurntable() {
-  const enabled=playModeScreen&&!playRunning&&isPlayVoxelWorld()&&state.playMode.voxelWorld?.turntable===true;
+  const enabled=playModeScreen&&!playRunning&&!playPreferences.reduceMotion&&isPlayVoxelWorld()&&state.playMode.voxelWorld?.turntable===true;
   if(!enabled){if(voxelWorldTurntableFrame)cancelAnimationFrame(voxelWorldTurntableFrame);voxelWorldTurntableFrame=0;voxelWorldTurntableTime=0;return;}
   if(voxelWorldTurntableFrame)return;
   const frame=now=>{
     voxelWorldTurntableFrame=0;
-    if(!playModeScreen||playRunning||!isPlayVoxelWorld()||!state.playMode.voxelWorld?.turntable){voxelWorldTurntableTime=0;return;}
+    if(!playModeScreen||playRunning||playPreferences.reduceMotion||!isPlayVoxelWorld()||!state.playMode.voxelWorld?.turntable){voxelWorldTurntableTime=0;return;}
     const delta=voxelWorldTurntableTime?Math.max(0,Math.min(50,now-voxelWorldTurntableTime)):0;
     voxelWorldTurntableTime=now;
     window.PixelBugPlayVoxelWorld.orbit(state.playMode.voxelWorld,delta*.0005);
@@ -5126,10 +5145,7 @@ function renderPlayVoxelWorldControls() {
   voxelWorldTypeSelect.value = enabled ? "voxel3d" : "sidescroller";
   if (voxelWorldEditor) voxelWorldEditor.hidden = !enabled;
   if (dialogueInteractBtn) dialogueInteractBtn.disabled = false;
-  const stageNote = $("#play-stage-controls-note");
-  if (stageNote) stageNote.textContent = enabled ? "WASD: walk · Space: jump · E: interact · Drag: orbit" : "Move: A/D or arrows · Jump: Space · Interact: E";
-  const help = $("#play-canvas-help");
-  if (help) help.textContent = enabled ? "Voxel world: choose a height layer, then click to paint or erase X/Y/Z cells. Place touch triggers or NPCs on selected cells. Alt-drag or middle-drag to orbit while editing; drag to orbit while running. Move with WASD; Space jumps; E interacts." : "Side-scroller: click an object to select and drag it. A and D or arrows move the actor, Space jumps and E interacts.";
+  syncPlayPreferencesHelp();
   if (!enabled) {syncPlayVoxelTurntable();return;}
   const world = state.playMode.voxelWorld;
   if(voxelWorldTurntableBtn){voxelWorldTurntableBtn.textContent=world.turntable?"Turntable: On":"Turntable: Off";voxelWorldTurntableBtn.setAttribute("aria-pressed",String(world.turntable===true));}
@@ -5518,8 +5534,10 @@ function updatePlayRuntimeInspector(force = false) {
   const inventory = Array.isArray(runtime.inventory) ? runtime.inventory : state.playMode?.inventory || [];
   if(playRunning&&accessibilityPreferences.announceActions){
     playAccessAnnouncer ||= window.PixelBugPlaySessionState.createAnnouncer(document,"play-access-");
-    const line=playDialogueActive?currentDialogueLine():null;
-    playAccessAnnouncer.observe({scene:`${scene?.name||state.playMode.activeSceneId}. ${isPlayVoxelWorld()?"Voxel 3D: four-direction movement and Space to jump.":"2D: left and right movement and Space to jump."}`,dialogue:line?`${line.speaker||selectedDialogueLineCharacter(line)?.name||"Character"}: ${line.text||""}`:"",inventory});
+    const dialogue=state.playMode.dialogue;
+    const line=playDialogueActive?dialogue?.lines?.[dialogue.currentLine]:null;
+    const speaker=line?.speaker||dialogue?.characters?.find(character=>character.id===line?.characterId)?.name||"Character";
+    playAccessAnnouncer.observe({scene:`${scene?.name||state.playMode.activeSceneId}. ${isPlayVoxelWorld()?"Voxel 3D world.":"2D world."} ${playInputPreferences.helpText(playPreferences,isPlayVoxelWorld())}`,dialogue:line?`${speaker}: ${line.text||""}`:"",inventory});
   }
   if (playRuntimeStateOutput) playRuntimeStateOutput.textContent = playGameFinished ? "Finished" : playRunning ? playPaused ? "Paused" : "Running" : "Stopped";
   if (playRuntimeSceneOutput) playRuntimeSceneOutput.textContent = scene?.name || state.playMode?.activeSceneId || "—";
@@ -5662,14 +5680,8 @@ function simulatePlayTick(now = performance.now()) {
     const gamepad = window.PixelBugPlayInputController.readGamepad(navigator.getGamepads?.());
     if (!voxelWorldActor) voxelWorldActor = window.PixelBugPlayVoxelWorld.initialActor(state.playMode.voxelWorld);
     if (!playGameFinished) {
-      if(state.playMode.voxelWorld?.turntable===true&&!accessibilityPreferences.reduceMotion)window.PixelBugPlayVoxelWorld.orbit(state.playMode.voxelWorld,seconds*.5);
-      const input = {
-        left: !playDialogueActive && (playKeys.ArrowLeft || playKeys.KeyA || gamepad.left),
-        right: !playDialogueActive && (playKeys.ArrowRight || playKeys.KeyD || gamepad.right),
-        up: !playDialogueActive && (playKeys.ArrowUp || playKeys.KeyW || gamepad.up),
-        down: !playDialogueActive && (playKeys.ArrowDown || playKeys.KeyS || gamepad.down),
-        jump: !playDialogueActive && (playKeys.Space || gamepad.jump)
-      };
+      if(state.playMode.voxelWorld?.turntable===true&&!playPreferences.reduceMotion)window.PixelBugPlayVoxelWorld.orbit(state.playMode.voxelWorld,seconds*.5);
+      const input = playInputPreferences.directions(playKeys,gamepad,playDialogueActive,playPreferences);
       window.PixelBugPlayVoxelWorld.step(state.playMode.voxelWorld, voxelWorldActor, input, seconds);
       syncVoxelWorldRuleMarkers();
       if(gamepad.interact&&!playGamepadInteractPressed)playDialogueActive?advanceDialogueRuntime():runCharacterInteraction();
@@ -5690,9 +5702,10 @@ function simulatePlayTick(now = performance.now()) {
     return;
   }
   const gamepad = window.PixelBugPlayInputController.readGamepad(navigator.getGamepads?.());
-  const left = playKeys.ArrowLeft || playKeys.KeyA || gamepad.left;
-  const right = playKeys.ArrowRight || playKeys.KeyD || gamepad.right;
-  const jump = playKeys.Space || playKeys.ArrowUp || playKeys.KeyW || gamepad.jump || gamepad.up;
+  const input = playInputPreferences.directions(playKeys,gamepad,false,playPreferences);
+  const left = input.left;
+  const right = input.right;
+  const jump = input.jump || input.up;
   if (gamepad.interact && !playGamepadInteractPressed) playDialogueActive ? advanceDialogueRuntime() : runCharacterInteraction();
   playGamepadInteractPressed = gamepad.interact;
   const physics = playPhysics();
@@ -6244,7 +6257,7 @@ function advanceDialogueRuntime() {
   const dialogue = state.playMode.dialogue;
   const line = currentDialogueLine();
   const textLength = String(line.text || "").length;
-  if (dialogue.typewriter !== false && !accessibilityPreferences.reduceMotion && dialogueRevealChars < textLength) {
+  if (dialogue.typewriter !== false && !playPreferences.reduceMotion && playPreferences.dialogueSpeed!==0 && dialogueRevealChars < textLength) {
     dialogueRevealChars = textLength;
     drawPlayScene();
     return;
@@ -6305,7 +6318,7 @@ const playEditorSession = window.PixelBugPlayEditorSession.create({
     playDialogueActive=dialogue.active;
     activeDialogueSourceId=dialogue.active?dialogue.characterId:"";
     dialogueRevealChars=dialogue.revealChars;
-    dialogueTypewriterStart=performance.now()-dialogueRevealChars*22;
+    dialogueTypewriterStart=performance.now()-dialogueRevealChars*(playPreferences.dialogueSpeed||22);
     playDialogueCompleteCallback=!replay&&dialogue.active&&dialogue.continuationId
       ?()=>window.PixelBugNodeEditor?.resumeDialogue?.():null;
   },
@@ -6334,7 +6347,7 @@ const playEditorSession = window.PixelBugPlayEditorSession.create({
 function setPlayRunning(next) {
   if (!playCanvas) return;
   const wasRunning = playRunning;
-  if (next && !wasRunning) {playAccessAnnouncer?.reset();beginPlayRuntime();}
+  if (next && !wasRunning) {playAccessAnnouncer?.reset();beginPlayRuntime();resetPlayActor(false);}
   playRunning = Boolean(next);
   syncPlayVoxelTurntable();
   playRunBtn.textContent = playRunning ? "Stop" : "Run";
@@ -6364,6 +6377,7 @@ function setPlayRunning(next) {
     updatePlayRuntimeInspector(true);
     playFrameRequest = requestAnimationFrame(stepPlay);
     playEditorSession.mount();
+    playCanvas.focus({preventScroll:true});
   } else {
     playEditorSession.stop();
     playAccessAnnouncer?.reset();
@@ -14454,7 +14468,7 @@ function buildVoxelModeJSON() {
     format: "pixelbug-voxel-model",
     type: "pixelbug-voxel-model",
     version: 5,
-    appVersion: "1.5.38",
+    appVersion: "1.5.39",
     sourceId: model.sourceId,
     width: model.width,
     height: model.height,
@@ -16104,7 +16118,7 @@ function voxelExportMetadata(kind) {
   return {
     type: kind,
     app: "Pixel Bug",
-    appVersion: "1.5.38",
+    appVersion: "1.5.39",
     version: "1.0",
     canvasSize: state.size,
     previewSize: voxelPreviewSize(),
@@ -16278,7 +16292,7 @@ function buildBlenderPackMetadata() {
     ...voxelExportMetadata("pixelbug-blender-pack"),
     description: "Blender handoff bundle containing Nodes JSON, Grease Pencil JSON, palette, metadata, and importer docs.",
     packageVersion: "1.0",
-    appVersion: "1.5.38",
+    appVersion: "1.5.39",
     files: {
       nodes: "pixel-bug-geometry-nodes.json",
       greasePencil: "pixel-bug-grease-pencil.json",
@@ -16293,7 +16307,7 @@ function buildBlenderPaletteJSON() {
   const colors = Array.from(new Set([...(state.palette || []), ...blenderVoxelCubes().map(cube => cube.color)].filter(isHexColor)));
   return {
     type: "pixelbug-blender-palette",
-    appVersion: "1.5.38",
+    appVersion: "1.5.39",
     colors,
     activeColor: isHexColor(color) ? color : colors[0] || "#000000",
     presets: Array.isArray(state.palettePresets) ? state.palettePresets.map(preset => ({
@@ -16426,7 +16440,7 @@ async function exportSheet() {
   if (sheetJsonInput?.checked) {
     const atlas = {
       frames: atlasFrames,
-      meta: { app: "Pixel Bug", version: "1.5.38", image: `${baseName}.png`, format: "RGBA8888", size: { w: sheet.width, h: sheet.height }, scale, clip: { name: clip.name, start: clip.start, end: clip.end, loop: clip.loop } }
+      meta: { app: "Pixel Bug", version: "1.5.39", image: `${baseName}.png`, format: "RGBA8888", size: { w: sheet.width, h: sheet.height }, scale, clip: { name: clip.name, start: clip.start, end: clip.end, loop: clip.loop } }
     };
     const result = await window.pixelBug.saveFile({ title: "Export Spritesheet Atlas", defaultPath: `${baseName}.json`, filters: [{ name: "JSON Atlas", extensions: ["json"] }], data: JSON.stringify(atlas, null, 2) });
     setStatus(result.ok ? "Spritesheet and atlas exported." : "Spritesheet exported. Atlas save cancelled.");
@@ -18842,7 +18856,13 @@ if (textEventDialogueNodeBtn) textEventDialogueNodeBtn.onclick = () => createNod
 if (textEventAttachNodeBtn) textEventAttachNodeBtn.onclick = attachCurrentTextEventToNode;
 
 if (playCanvas) {
-  playRunBtn.onclick = () => setPlayRunning(!playRunning);
+  playPreferencesPanel=playInputPreferences.mountPreferences(document,playPreferences,updatePlayPreferences,false,{host:$("#play-access-controls"),id:"play-access-fields",onOpen:()=>{playKeys={};}});
+  playRunBtn.onclick = () => {
+    try{setPlayRunning(!playRunning);}catch(error){
+      try{setPlayRunning(false);}catch{playRunning=false;cancelAnimationFrame(playFrameRequest);setPlayAuthoringLocked(false);playRunBtn.textContent="Run";playRunBtn.setAttribute("aria-pressed","false");}
+      setStatus("Play Mode could not start: "+String(error?.message||error).slice(0,180));
+    }
+  };
   if (playPauseBtn) playPauseBtn.onclick = () => setPlayPaused(!playPaused);
   if (playStepBtn) playStepBtn.onclick = () => { if (playRunning && playPaused && !playGameFinished) stepPlay(performance.now(), true); };
   if (dialogueInteractBtn) dialogueInteractBtn.onclick = () => playDialogueActive ? advanceDialogueRuntime() : runCharacterInteraction();
@@ -19164,6 +19184,7 @@ window.addEventListener("keydown", e => {
     }
     return;
   }
+  if(playRunning&&document.activeElement===playCanvas&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&playInputPreferences.actionFor(e.code,playPreferences))return;
   if (shortcutMatches(e, shortcuts.commandPalette)) { e.preventDefault(); openCommandPalette(); return; }
   if (e.key === "Escape" && commandPaletteOverlay && !commandPaletteOverlay.hidden) { e.preventDefault(); closeCommandPalette(); return; }
   if (e.key === "Escape" && selectionDrag?.mode === "polygon") { e.preventDefault(); cancelPolygonSelection(); return; }
@@ -19256,17 +19277,17 @@ window.addEventListener("keydown", e => {
     }
     return;
   }
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
-  if (e.code === "KeyR") { e.preventDefault(); resetPlayActor(); return; }
-  if (playGameFinished || playPaused) {
-    if (["KeyE", "Enter"].includes(e.code)) e.preventDefault();
-    if (playGameFinished) return;
-  }
-  if (e.code === "KeyE") { e.preventDefault(); playDialogueActive ? advanceDialogueRuntime() : runCharacterInteraction(); return; }
-  if (e.code === "Enter") { e.preventDefault(); playDialogueActive ? advanceDialogueRuntime() : runCharacterInteraction(); return; }
-  playKeys[e.code] = true;
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.("button,input,select,textarea,summary,a,[contenteditable=true]"))return;
+  const action=playInputPreferences.actionFor(e.code,playPreferences);
+  if(!action)return;
+  e.preventDefault();
+  if(action==="reset"){if(!e.repeat)resetPlayActor();return;}
+  if(playGameFinished||playPaused)return;
+  if(action==="interact"){if(!e.repeat)playDialogueActive?advanceDialogueRuntime():runCharacterInteraction();return;}
+  playKeys[e.code]=true;
 });
 window.addEventListener("keyup", e => { playKeys[e.code] = false; });
+playCanvas?.addEventListener("blur",()=>{playKeys={};});
 
 // Extension wiring
 brushPresetSelect?.addEventListener("change", e => { activeBrushId = normalizeBrushId(e.target.value); renderBrushLab(); saveExtensionPrefs(); });

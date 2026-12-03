@@ -52,6 +52,19 @@ test("export uses per-document script nonces and stable explicit project identit
   const data={title:"Game",projectId:"project-12345678",playMode:{worldType:"sidescroller",scenes:[{id:"a",worldType:"sidescroller"},{id:"b",worldType:"voxel3d"}]}};
   const html=exporter.buildTinyGameHtml(data),nonce=html.match(/script-src 'nonce-([a-f0-9]+)'/)[1];
   assert.match(html,new RegExp('<script nonce="'+nonce+'">'));assert.doesNotMatch(html,/script-src 'unsafe-inline'/);assert.match(html,/SESSION_PROJECT_ID="project-12345678"/);
-  assert.match(html,/bridgeGeneration/);assert.match(html,/access-inventory/);assert.match(html,/Accessibility and controls/);
+  assert.match(html,/bridgeGeneration/);assert.match(html,/access-inventory/);assert.match(html,/game-controls-dialog/);
   assert.notEqual(nonce,exporter.buildTinyGameHtml(data).match(/script-src 'nonce-([a-f0-9]+)'/)[1]);
+});
+
+test("player preferences persist independently for editor and game identities",()=>{
+  const data=new Map(),win={localStorage:{getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)}};
+  const expected={bindings:{right:"KeyL"},reduceMotion:true,dialogueSpeed:0};
+  assert.equal(input.savePreferences(win,"project-a",expected),true);
+  assert.deepEqual(input.loadPreferences(win,"project-a"),expected);
+  assert.deepEqual(input.loadPreferences(win,"project-b",true),{bindings:{},reduceMotion:true,dialogueSpeed:22});
+  assert.match(input.helpText(expected,true),/L move/);
+  assert.doesNotMatch(input.helpText(expected),/KeyL/);
+  const blocked={get localStorage(){throw new Error("Storage unavailable");}};
+  assert.equal(input.savePreferences(blocked,"project-a",expected),false);
+  assert.deepEqual(input.loadPreferences(blocked,"project-a",true),{bindings:{},reduceMotion:true,dialogueSpeed:22});
 });

@@ -1,6 +1,6 @@
 {
   "name": "pixel-bug",
-  "version": "1.5.38",
+  "version": "1.5.39",
   "description": "Pixel art and sprite editor",
   "main": "src/main.js",
   "scripts": {
@@ -20,7 +20,7 @@
     "build:platform": "electron-builder",
     "check:release": "node scripts/release-preflight.js",
     "test:release": "npm run check:source && npm test && npm run check:release",
-    "test:browser": "python3 test/browser-export-playtest.py && python3 test/browser-hybrid-playtest.py && python3 test/browser-session-playtest.py && python3 test/browser-editor-session-playtest.py && python3 test/browser-renderer-bootstrap.py && python3 test/browser-terrain-play-world.py && python3 test/browser-gameplay-pieces.py && python3 test/browser-pass3.py && python3 test/browser-pass4.py && python3 test/browser-pass5.py && python3 test/browser-pass6.py && python3 test/browser-pass7.py && python3 test/browser-pass8.py && python3 test/browser-pass9.py && python3 test/browser-pass10.py && python3 test/browser-pass11.py && python3 test/browser-pass12.py && python3 test/browser-pass13.py && python3 test/browser-pass14.py && python3 test/browser-play-focus.py",
+    "test:browser": "python3 test/browser-export-playtest.py && python3 test/browser-hybrid-playtest.py && python3 test/browser-session-playtest.py && python3 test/browser-editor-session-playtest.py && python3 test/browser-renderer-bootstrap.py && python3 test/browser-terrain-play-world.py && python3 test/browser-gameplay-pieces.py && python3 test/browser-pass3.py && python3 test/browser-pass4.py && python3 test/browser-pass5.py && python3 test/browser-pass6.py && python3 test/browser-pass7.py && python3 test/browser-pass8.py && python3 test/browser-pass9.py && python3 test/browser-pass10.py && python3 test/browser-pass11.py && python3 test/browser-pass12.py && python3 test/browser-pass13.py && python3 test/browser-pass14.py && python3 test/browser-play-focus.py && python3 test/browser-play-maintenance.py",
     "benchmark:voxel": "node scripts/benchmark-voxel-streaming.js"
   },
   "keywords": [
