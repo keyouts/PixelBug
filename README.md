@@ -1,6 +1,6 @@
 # Pixel Bug
 
-**Version 1.5.41 · Open-source desktop creative toolkit by KeyOuts**
+**Version 1.5.41**
 
 Pixel Bug brings pixel art, sprite animation, voxel modeling and rigging, printable stationery, terrain design, and small-game creation together in one Electron desktop application. Draw an asset, animate it, turn it into a voxel model, build a playable world, or prepare it for print without switching between several editors.
 
