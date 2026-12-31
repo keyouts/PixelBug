@@ -1,14 +1,52 @@
 # Pixel Bug
 
-Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor built with Electron.
+**Version 1.5.41**
 
----
+Pixel Bug brings pixel art, sprite animation, voxel modeling and rigging, printable stationery, terrain design, and small-game creation together in one Electron desktop application. Draw an asset, animate it, turn it into a voxel model, build a playable world, or prepare it for print without switching between several editors.
+
 [![Pixel Bug Beta Demo](https://img.youtube.com/vi/qi2VMMoDybs/maxresdefault.jpg)](https://youtu.be/qi2VMMoDybs)
 
-## Features
-[![Pixel Bug - Play Mode](https://img.youtube.com/vi/5ITtf6u3Zmo/maxresdefault.jpg)](https://youtu.be/5ITtf6u3Zmo)
+![Pixel Bug screenshot](PixelBugScreenshot.jpg)
 
-### Base Mode
+[Getting started](#getting-started) · [Features](#features) · [Examples](#included-examples) · [Shortcuts](#shortcuts) · [Development](#development-and-testing)
+
+## What you can make
+
+- **Pixel art & animation:** sprites, character sheets, tiles, backgrounds, animation clips, and custom brushes.
+- **Voxel models:** sculpted landscapes, poseable characters, rigs, animation cycles, and 3D exports for Blender.
+- **Games:** standalone 2D side-scrollers, 3D voxel worlds, or hybrid adventures that connect both through visual rules.
+- **Print products:** stickers, washi tape, stationery, display trays, and miniature patterns with physical sizing.
+- **Extensions & audio:** reusable brush and effect mods, Play UI changes, and simple sound cues.
+
+## Getting started
+
+Install a recent Node.js release meeting the project's requirement of **Node.js 22.12.0 or newer**, with npm. Download or clone this repository, then open a terminal in its root folder (the folder containing this README).
+
+```bash
+cd PixelBugv1.5.41
+npm ci
+npm start
+```
+
+The included lockfile and install guard check the pinned dependencies. The initial install needs an internet connection; editing projects after installation is local. `npm run dev` also launches the app.
+
+### Build an installer
+
+From the same application folder:
+
+```bash
+npm run build
+```
+
+The Windows NSIS installer is generated in `PixelBugv1.5.41/dist/` as `Pixel-Bug-Setup-1.5.41.exe`. The same build is available through `npm run dist`.
+
+The project also defines macOS DMG and Linux AppImage targets through `npm run build:platform`. Platform-specific prerequisites may apply; the default build command targets Windows.
+
+## Features
+
+[Base Mode](#base-mode--pixel-art-and-2d-animation) · [Tiles & Terrain](#tiles--terrain-studio) · [Voxel Mode](#voxel-mode--modeling-rigging-and-animation) · [Print Mode](#print-mode--stationery-and-physical-products) · [Play Mode](#play-mode--build-and-test-small-games) · [Mod Mode](#mod-mode)
+
+### Base Mode — Pixel art and 2D animation
 
 - Pencil, eraser, magic eraser, fill, pick color, clone stamp, line, rectangle, ellipse, move, selection, and pixel text tools
 - Adjustable brush size, symmetry, grid, onion skin, reference image, and story/reference views
@@ -31,7 +69,7 @@ Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor
 - Tile Map Editor with layers, collision painting, tile flip/rotation, and Tiled JSON import/export
 - Rearrangeable Base Mode panels
 
-### Touch Toggle
+### Touch Mode
 
 - Compact touch layout for Base Mode
 - One-finger drawing and two-finger canvas panning
@@ -39,9 +77,16 @@ Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor
 - Touch-safe undo and redo handling
 - Rearrange remains available in Touch Mode
 
+### Tiles & Terrain Studio
 
-![Pixel Bug Screenshot](https://raw.githubusercontent.com/keyouts/PixelBug/6cf8f32a8df72996e7cc9b3f7ddef63aef7356bc/PixelBugScreenshot.jpg)
-
+- Dedicated Tiles & Terrain Studio with separate Patterns and Elevation tools, independent of Base artwork
+- Repeat saved tiles across the canvas or a fixed grid, with spacing, offsets, staggered rows, and undoable application to a layer
+- Paint terrain height, biome, and material separately using a saved repeating tile or the Tile Map Editor layout
+- Edit shared tile terrain or individual repeat placements; wraparound strokes help keep tile edges continuous
+- Raise, lower, smooth, erode, flatten, terrace, texture, sharpen, and stamp exact voxel heights; adjustable brush strength, sensitivity, shape, and edge gradient
+- Contour lines, height labels, topographic palettes, geological strata, solid terrain, and a live rotatable 3D preview
+- Transfer landscapes directly to Play Mode or replace/merge the Voxel Mode model while preserving Base artwork
+- Terrain-specific undo/redo and keyboard painting controls
 
 ### Image Tools
 
@@ -53,7 +98,7 @@ Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor
 - Model-color or single-ink output
 - Quick Voxel Preview from Base Mode artwork
 
-### Voxel Mode
+### Voxel Mode — Modeling, rigging and animation
 
 - Slice-based voxel editor with a live 3D preview
 - Front, right, back, left, top, bottom, and isometric views
@@ -73,18 +118,51 @@ Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor
 - Quick pose reset and pose editing
 - Voxel animation workspace with frames, playback, pose data, and animation export
 - Import Voxel Preview or Voxel JSON
-- Export Preview PNG, Transparent PNG, Spin GIF, Animation GIF, Animation Sheet, GLB, Blender Script, VOX, OBJ, STL, Voxel JSON, and Animation JSON
-- Blender Script export supports the rigged voxel armature workflow
+- Export Preview PNG, Transparent PNG, Spin GIF, Animation GIF, Animation Sheet, GLB, Blender Script, Blender Animation, VOX, OBJ, STL, Voxel JSON, and Animation JSON
 
-### Print Mode
+#### Rigging and posing
+
+- Dedicated Rigging & Parts workspace with a shared 3D viewport, armature editing, and named Pose Library
+- Root and bone translation/rotation through viewport handles and numeric controls; draggable live IK targets and bend poles
+- Two-bone inverse kinematics (IK), reach limiting, bend reversal, optional level-foot control, and saved live IK constraints
+- Local-axis joint limits, including locked axes; switch between IK and forward kinematics (FK) without losing the current pose
+- Mirror Branch builds a matching bone hierarchy across the model's X center; Flip Pose reflects paired transforms and compatible IK controls
+- Capture posed voxel characters into isolated Base Mode sprite frames, including a flat-color sprite option and optional pixel cleanup
+- Reuse pose captures as Play Mode idle, walk, or jump frames
+
+To try live IK, open **Voxel Mode → Rigging & Parts**, create and bind a two-bone limb, and select the end bone in Inverse Kinematics. Use Current Tip initializes the target; Apply IK solves a pose, while Save Live IK keeps the target and pole editable. Chains must be connected and non-overlapping. The two limb parts must be unlocked at unit scale, without pose translations on connected limb bones; ancestor scales must be uniform and within the solver's supported range. Mirroring bones does not duplicate voxels or weights; bind the opposite geometry separately.
+
+#### Voxel animation
+
+- Enlarged responsive 3D viewport above the Dope Sheet and Frame Strip; timeline and inspector scrolling remain separate
+- Capture geometry and pose together, or manually key only the bone transforms with **Insert Key (I)** while the pose viewport is focused
+- Auto Capture toggle, frame duplication, onion skinning, and frame-duration controls; turn off Auto Capture for manual keying
+- Stepped, Smooth, and Curves motion with per-transition ease-in/out controls, plus Loop, Play Once, and Ping-Pong playback
+- Insert Breakdown to create an intermediate pose while splitting the existing transition time
+- Horizontally drag dope sheet keys (or use Alt+Left/Right) to retime adjacent durations without reordering key poses
+- Motion Trail shows a selected bone tip's recorded path, key locations, and current position during editing and playback
+- Bake Curves into ordinary in-between frames for GIF, sheet, and GLB animation exports (Loop and Play Once; undoable after confirmation)
+- Pose updates reuse skinning and transformed geometry caches; secondary views and overlays pause during pose drags to reduce redraw work
+
+Motion curves interpolate recorded bone transforms rather than re-solving live IK between keys. Motion trails are preview-only. Save an editable copy before baking if you want to retain the original key timeline.
+
+#### Blender workflow
+
+Voxel Mode's **Blender Script** export generates a self-contained Python scene containing the colored mesh, exact armature, vertex groups, Bendy Bones, supported native IK constraints and joint limits. Run the exported script in Blender's Scripting workspace.
+
+**Blender Animation** exports a separate editable Blender Action at 24 fps. It requires at least two recorded pose frames with identical voxel geometry, colors, bindings and weights. Stepped motion uses constant keys, while Smooth and Curves use sampled linear keys. Recorded limb poses are keyed in FK; live IK controls remain available for further editing. Blender's native solver may behave differently from Pixel Bug when joint limits are involved.
+
+The optional [Pixel Bug Blender Bridge](PixelBugv1.5.41/integrations/blender/pixelbug_blender_importer.py) is also included (declares Blender 3.6 or newer). Base Mode's Quick Voxel Preview supports Geometry Nodes JSON, Grease Pencil JSON, and Pack for Blender exports in addition to image and OBJ output.
+
+### Print Mode — Stationery and physical products
 
 - DPI and inch-based print sizing
 - Bleed, safe area, page size, page margin, and resampling controls
-- Presets for Single Art, Seamless Tile, Washi Strip, Stamp Washi, Sticker Sheet, and Memo Pad
+- Presets for Single Art, Seamless Tile, Washi Strip, Stamp Washi, Sticker Sheet, Memo Pad, Bookmark, Fold-over Bag Topper, Coordinated Stationery Sheet, Custom Open Tray Dieline, Miniature Wallpaper / Flooring, and Miniature Rug
 - Repeat previews for patterns and stationery layouts
 - Sticker rows, columns, gaps, and cutline preview
 - Stamp-washi perforation, spacing, curl, edge, and roundness controls
-- Custom print templates from PNG, JPG, SVG, and supported 8-bit PSD files
+- Custom print templates from PNG, JPG, SVG, and supported flattened 8-bit RLE PSD composites
 - Template placement behind artwork, above artwork, or as a preview-only guide
 - Large Print Preview with a movable layer stack
 - Import Base Mode layers as separate print layers
@@ -95,13 +173,17 @@ Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor
 - Nondestructive brightness, contrast, saturation, hue, grayscale, sepia, and invert controls
 - Separate locked guides and cutline preview layers
 - Export Print PNG, Cutline SVG, and Calibration PNG
+- Straight, half-drop, offset-row, and mirrored repeat layouts (availability depends on preset)
+- Die-cut contours, kiss-cut backing outlines, tray cut/score lines, and physical 1:12 or 1:24 miniature scaling
+- Frame-sequence layouts and named Product Collection presets for reusing print settings; artwork and imported templates are not included in the presets
+- Memory and dimension limits before oversized print operations
 
-### Play Mode
+### Play Mode — Build and test small games
 
-- Modular Builder, Scene, Player & World, Layers, Objects, Characters, Dialogue, and Rules workspaces
+- Modular Builder, Scene, Player & World, Layers, Objects, Characters, Dialogue, Voxel Assets, and Rules workspaces
 - Shared live game preview across Play workspaces
 - Multiple scenes with add, duplicate, delete, names, starting items, and checkpoints
-- Idle, walk, and jump player animation frames
+- Idle, walk, and jump frames, multi-frame idle/run cycles, and directional sprite animations
 - Scene size, world width, ground position, player scale, move speed, jump strength, and gravity controls
 - Background image fitting, tiling, grid overlay, camera follow, and auto-scroll
 - Multiple visual layers with scale, parallax, position, opacity, repeat, and visibility controls
@@ -119,6 +201,25 @@ Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor
 - Runtime Inspector for scene, player position, checkpoints, rules, values, and inventory
 - Validate Game before export
 - Export Scene PNG, Preview GIF, and standalone Tiny Game HTML
+
+#### 2D, voxel and hybrid worlds
+
+- Build 2D side-scrollers and 3D voxel scenes within the same project, with scene portals and optional entry coordinates
+- Paint voxel blocks, stamp reusable voxel objects, set player spawns, and generate seeded Forest Hills, Desert Mesa, Snowy Peaks, and Small Islands landscapes
+- Import VOX or Pixel Bug voxel JSON as playable terrain or reusable objects; import PNG, JPEG, or WebP sprite sheets with alignment, clip, and directional-row controls
+- Use Base sprites or posed voxel models as characters; convert stacked Base layers into depth slices and animation frames into voxel poses
+- Import individual model parts and bake rig poses as reusable assets, assign voxel actor animations, and place voxel scenery or interactive markers
+- Connect 2D objects and voxel markers through an editable world diagram; preview worlds, create and rewire portal/rule connections, and manage scenes
+- Hybrid standalone HTML exports preserve supported inventory, variables, and game state when transitioning between 2D and voxel scenes
+
+#### Gameplay and visual scripting
+
+- Quick Gameplay Pieces for collectibles, enemies/hazards, checkpoints, locked doors, and level goals; generated rules remain editable
+- Enemy patrol, follow, guard/return, wander, or stationary behavior, with optional obstacle routing and platform jumping for supported 2D enemies
+- Visual rule nodes for arithmetic, conditions, random values, inventory, dialogue, audio, state changes, checkpoints, and scene transitions; learning examples help explain node behavior
+- Jump buffering and coyote-time assistance; fixed-tick simulation and seeded behavior
+- Play-test session saves and recordings/replays, including portable game-state files; runtime state stays separate from authored projects
+- Standalone HTML game export with save/session controls and no requirement for the editor to be installed to play
 
 ### Audio Studio
 
@@ -186,42 +287,21 @@ Pixel Bug is a desktop pixel-art, animation, voxel, print, and small-game editor
 - Optional screen-reader action announcements
 - Editable keyboard shortcuts with reserved shortcut checks
 
-### Privacy and Safety
+## Included examples
 
-- Artwork and project data stay on the device
-- Imported images are processed locally
-- Exports are only created when you choose to save or export
-- Mod code runs in a restricted process
-- Recovery data is stored locally
+The application folder contains editable projects, Blender scripts, and playable HTML demos. Open a `.pxbuild` file using File → Open in Pixel Bug; open an HTML demo directly in a desktop browser.
 
-### App Icons
+| Example | What it demonstrates |
+| --- | --- |
+| [Crystal Ridge project](PixelBugv1.5.41/examples/Crystal-Ridge-Hybrid-Adventure-Pass-3.pxbuild) · [Play HTML](PixelBugv1.5.41/examples/Crystal-Ridge-Hybrid-Adventure-Pass-3.html) · [Guide](PixelBugv1.5.41/examples/Crystal-Ridge-Hybrid-Adventure-Guide.md) | A 2D village connected to a voxel mountain, with collectibles, checkpoints, enemies, doors and a shared rule graph |
+| [Hybrid starter](PixelBugv1.5.41/examples/Hybrid-2D-Voxel-Editable-Starter.pxbuild) | Editable 2D/voxel world transitions |
+| [Mallow Rabbit](PixelBugv1.5.41/examples/Mallow-Rabbit.pxbuild) · [Walk cycle](PixelBugv1.5.41/examples/Mallow-Walk-Cycle.pxbuild) · [Blender script](PixelBugv1.5.41/examples/Mallow-Walk-Cycle.py) | Rigged character and an eight-key, one-second animation loop; try manual keys, timing edits, curves and motion trails |
+| [IK test](PixelBugv1.5.41/examples/IK-Test-Character.pxbuild) · [Blender script](PixelBugv1.5.41/examples/IK-Test-Character.py) | Live two-bone limb IK and target/pole controls |
+| [Joint limits & IK/FK](PixelBugv1.5.41/examples/IK-FK-Limits-Test.pxbuild) · [Blender script](PixelBugv1.5.41/examples/IK-FK-Limits-Test.py) | Local-axis limits and IK/FK switching |
+| [Mirror branch](PixelBugv1.5.41/examples/Mirror-Branch-Test.pxbuild) | Mirroring an armature branch and binding its opposite-side geometry |
+| [Curve test](PixelBugv1.5.41/examples/Curve-Test-Character.pxbuild) | Comparing stepped, smooth, and eased pose motion |
 
-- `assets/icon.png`
-- `assets/icon.ico`
-
----
-
-## Run
-
-- Download Node.js if needed
-- Open a command prompt in the project folder
-
-```bash
-npm install
-npm start
-```
-
----
-
-## Build
-
-```bash
-npm run build
-```
-
-The build can take a few minutes. When it finishes, the installer `.exe` will be in the `dist` folder.
-
----
+For Blender examples, open a generated Python script in the Scripting workspace and choose Run Script. The Mallow walk cycle sets the playback range to frames 1–24.
 
 ## Shortcuts
 
@@ -255,21 +335,47 @@ Shortcuts can be changed in Settings.
 | `Ctrl/Cmd + K` | Commands |
 | `Ctrl/Cmd + ,` | Settings |
 
-## Remember to save and back up your projects!
----
+**Context-specific controls:** In Play Mode, move with A/D or arrow keys (WASD or arrows in voxel scenes), jump with Space, and interact with E. In Voxel Animation, I inserts a pose key only when Viewport Pose is active and the 3D viewport is focused.
 
-## Privacy
+## Development and testing
 
-Pixel Bug Beta stores autosave data, recovery files, and preferences locally on the device.
+All commands below run from `PixelBugv1.5.41/` after installing dependencies.
 
-Imported images and project data are processed locally.
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run Node.js regression tests |
+| `npm run check:install` | Verify the pinned dependency lockfile and install policy |
+| `npm run check:source` | Run source checks |
+| `npm run test:smoke` | Launch the Electron smoke test |
+| `npm run test:security` | Run the security and file-boundary tests |
+| `npm run test:release` | Run source checks, Node tests and release preflight |
+| `npm run test:browser` | Run browser integration tests (requires Python and browser-test tooling) |
+| `npm run test:blender-ik` / `npm run test:blender-limits` | Run Blender regression tests (requires Blender on PATH) |
+| `npm run benchmark:voxel` | Benchmark voxel streaming |
 
-Exports are only created when you choose a save or export option.
+### Repository layout
 
----
+```text
+PixelBugv1.5.41/
+  src/             Electron main process, preload, renderer, and editor modules
+  src/workers/     Project parsing, serialization, and voxel mesh workers
+  assets/          App icons
+  integrations/    Blender bridge
+  examples/        Editable sample projects and generated demos
+  scripts/         Install, source, release and benchmark tools
+  test/            Regression and integration tests
+```
+
+## Privacy, recovery and safety
+
+Pixel Bug is designed for local editing, with no accounts, cloud sync, analytics, or telemetry. Artwork, imports, autosave/recovery data, and preferences are stored or processed locally. User-created exports are written when you choose to save or export. Installation and development commands can use the network; the README's external demo links open third-party sites.
+
+Mod execution uses a restricted process and explicit permissions; only install mods you trust. See the [privacy policy](PRIVACY_POLICY.md) for further details.
+
+Autosave and recovery snapshots are not a replacement for backups. Save important projects as separate `.pxbuild` files, and keep copies outside app storage. Clearing app storage or uninstalling can remove local recovery data and preferences.
 
 ## License
 
-GPL-3.0
+Pixel Bug is distributed under the [GNU General Public License v3.0 or later](LICENSE), as declared in the application package.
 
-Remakes, forks, experiments, and modifications are encouraged under the GPL-3.0 license. If you distribute a modified version, keep it open-source under the same license.
+Forks, experiments, contributions and modifications are welcome. If you distribute a modified version, follow the GPL's license, corresponding-source and notice requirements.
