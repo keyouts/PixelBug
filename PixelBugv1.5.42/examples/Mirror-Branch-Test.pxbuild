@@ -1,0 +1,5129 @@
+{
+  "format": "pixel-bug-package",
+  "packageVersion": 2,
+  "encoding": "rle1",
+  "audio": [],
+  "project": {
+    "name": "Mirror Branch Test",
+    "width": 16,
+    "height": 16,
+    "size": 16,
+    "activeFrame": 0,
+    "activeLayer": 0,
+    "palette": [
+      "#f0c78c",
+      "#659b9c",
+      "#7794c8",
+      "#c58c68",
+      "#393b4a"
+    ],
+    "frames": [
+      {
+        "duration": 120,
+        "layers": [
+          {
+            "name": "Base",
+            "visible": true,
+            "opacity": 1,
+            "pixels": {
+              "$pixels": "rle1",
+              "width": 16,
+              "height": 16,
+              "values": [
+                null
+              ],
+              "runs": [
+                256,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "voxelModel": {
+      "version": 6,
+      "sourceId": "pixelbug-ik-test-character",
+      "width": 16,
+      "height": 24,
+      "depth": 8,
+      "origin": {
+        "x": 8,
+        "y": 12,
+        "z": 4
+      },
+      "activePlane": "xy",
+      "activeSlice": 4,
+      "activeViewCanvas": 0,
+      "viewCanvases": [
+        {
+          "viewYaw": 0,
+          "name": "Front",
+          "plane": "xy",
+          "slice": 4
+        },
+        {
+          "viewYaw": 1,
+          "name": "Right",
+          "plane": "yz",
+          "slice": 8
+        },
+        {
+          "viewYaw": 2,
+          "name": "Back",
+          "plane": "xy",
+          "slice": 4
+        },
+        {
+          "viewYaw": 3,
+          "name": "Left",
+          "plane": "yz",
+          "slice": 8
+        },
+        {
+          "viewYaw": 4,
+          "name": "Top",
+          "plane": "xz",
+          "slice": 12
+        },
+        {
+          "viewYaw": 5,
+          "name": "Bottom",
+          "plane": "xz",
+          "slice": 12
+        }
+      ],
+      "tool": "paint",
+      "brushSize": 1,
+      "brushDepth": 1,
+      "showGrid": true,
+      "openImportBounds": false,
+      "mirrorX": false,
+      "mirrorY": false,
+      "mirrorZ": false,
+      "shapeStyle": "filled",
+      "shapeWall": 1,
+      "cylinderAxis": "y",
+      "ghostSlices": false,
+      "stamps": [],
+      "animationFrames": [],
+      "animationActiveFrame": -1,
+      "animationLoopMode": "loop",
+      "animationSpeed": 1,
+      "animationExportScale": 0.5,
+      "animationOnionSkin": false,
+      "animationOnionOpacity": 0.35,
+      "animationAutoCapture": true,
+      "animationInterpolation": "step",
+      "poseLibrary": [],
+      "viewYaw": 0,
+      "cameraPreset": 0,
+      "cameraYaw": 0,
+      "cameraPitch": 0,
+      "cameraZoom": 1,
+      "cameraPanX": 0,
+      "cameraPanY": 0,
+      "turntable": false,
+      "cameraViews": [],
+      "showAxes": true,
+      "activeMaterial": "matte",
+      "parts": [
+        {
+          "id": "root",
+          "name": "Root",
+          "parentId": "",
+          "pivot": {
+            "x": 8,
+            "y": 12,
+            "z": 4
+          },
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "rigBone": true,
+          "rigHead": {
+            "x": 8,
+            "y": 6,
+            "z": 4
+          }
+        },
+        {
+          "id": "hip-l",
+          "name": "Hip.L",
+          "parentId": "root",
+          "pivot": {
+            "x": 5,
+            "y": 12,
+            "z": 4
+          },
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "rigBone": true,
+          "rigHead": null
+        },
+        {
+          "id": "thigh-l",
+          "name": "Thigh.L",
+          "parentId": "hip-l",
+          "pivot": {
+            "x": 5,
+            "y": 17,
+            "z": 5
+          },
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "rigBone": true,
+          "rigHead": null
+        },
+        {
+          "id": "shin-l",
+          "name": "Shin.L",
+          "parentId": "thigh-l",
+          "pivot": {
+            "x": 5,
+            "y": 23,
+            "z": 4
+          },
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "rigBone": true,
+          "rigHead": null
+        },
+        {
+          "id": "foot-l",
+          "name": "Foot.L",
+          "parentId": "shin-l",
+          "pivot": {
+            "x": 5,
+            "y": 23,
+            "z": 7
+          },
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "visible": true,
+          "locked": false,
+          "opacity": 1,
+          "rigBone": true,
+          "rigHead": null
+        }
+      ],
+      "activePartId": "hip-l",
+      "soloPartId": "",
+      "armature": {
+        "version": 3,
+        "name": "IK Test Character",
+        "joints": [
+          {
+            "id": "joint-root",
+            "position": {
+              "x": 8,
+              "y": 12,
+              "z": 4
+            }
+          },
+          {
+            "id": "joint-root-head",
+            "position": {
+              "x": 8,
+              "y": 6,
+              "z": 4
+            }
+          },
+          {
+            "id": "joint-hip-l",
+            "position": {
+              "x": 5,
+              "y": 12,
+              "z": 4
+            }
+          },
+          {
+            "id": "joint-thigh-l",
+            "position": {
+              "x": 5,
+              "y": 17,
+              "z": 5
+            }
+          },
+          {
+            "id": "joint-shin-l",
+            "position": {
+              "x": 5,
+              "y": 23,
+              "z": 4
+            }
+          },
+          {
+            "id": "joint-foot-l",
+            "position": {
+              "x": 5,
+              "y": 23,
+              "z": 7
+            }
+          }
+        ],
+        "bones": [
+          {
+            "id": "bone-root",
+            "name": "Root",
+            "partId": "root",
+            "parentBoneId": "",
+            "headJointId": "joint-root-head",
+            "tailJointId": "joint-root",
+            "roll": 0,
+            "deform": true,
+            "bindRadius": 1.5,
+            "connected": false
+          },
+          {
+            "id": "bone-hip-l",
+            "name": "Hip.L",
+            "partId": "hip-l",
+            "parentBoneId": "bone-root",
+            "headJointId": "joint-root",
+            "tailJointId": "joint-hip-l",
+            "roll": 0,
+            "deform": true,
+            "bindRadius": 1.5,
+            "connected": true
+          },
+          {
+            "id": "bone-thigh-l",
+            "name": "Thigh.L",
+            "partId": "thigh-l",
+            "parentBoneId": "bone-hip-l",
+            "headJointId": "joint-hip-l",
+            "tailJointId": "joint-thigh-l",
+            "roll": 0,
+            "deform": true,
+            "bindRadius": 1.5,
+            "connected": true
+          },
+          {
+            "id": "bone-shin-l",
+            "name": "Shin.L",
+            "partId": "shin-l",
+            "parentBoneId": "bone-thigh-l",
+            "headJointId": "joint-thigh-l",
+            "tailJointId": "joint-shin-l",
+            "roll": 0,
+            "deform": true,
+            "bindRadius": 1.5,
+            "connected": true
+          },
+          {
+            "id": "bone-foot-l",
+            "name": "Foot.L",
+            "partId": "foot-l",
+            "parentBoneId": "bone-shin-l",
+            "headJointId": "joint-shin-l",
+            "tailJointId": "joint-foot-l",
+            "roll": 0,
+            "deform": true,
+            "bindRadius": 1.5,
+            "connected": true
+          }
+        ],
+        "ikChains": [
+          {
+            "upperBoneId": "bone-thigh-l",
+            "endBoneId": "bone-shin-l",
+            "target": {
+              "x": 5,
+              "y": 23,
+              "z": 4
+            },
+            "pole": {
+              "x": 5,
+              "y": 17,
+              "z": 12
+            },
+            "footBoneId": "bone-foot-l"
+          }
+        ],
+        "activeBoneId": "bone-hip-l",
+        "activeJointId": "joint-hip-l"
+      },
+      "bindingView": false,
+      "rigVisible": true,
+      "rigPreview": true,
+      "deformationMode": "smooth",
+      "renderer": "webgl",
+      "projection": "orthographic",
+      "lightingPreset": "studio",
+      "lightYaw": 35,
+      "lightPitch": -45,
+      "ambient": 42,
+      "ambientOcclusion": true,
+      "floorShadow": true,
+      "groundPlane": true,
+      "depthFog": false,
+      "outlineMode": "all",
+      "fourView": false,
+      "cubes": [
+        {
+          "x": 6,
+          "y": 1,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "z": 2,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "z": 2,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "z": 3,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 6,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 7,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 8,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 9,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "z": 3,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 11,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 11,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 11,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 11,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 11,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 11,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 12,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 12,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 12,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 12,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 12,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 12,
+          "z": 3,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 13,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 13,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 13,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 13,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 14,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 14,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 14,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 14,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 15,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 15,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 15,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 15,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 16,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 16,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 16,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 16,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 17,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 17,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 17,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 17,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 18,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 18,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 18,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 18,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 19,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 19,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 19,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 19,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 20,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 20,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 20,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 20,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 21,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 21,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 21,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 21,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 22,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 22,
+          "z": 3,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 22,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 22,
+          "z": 3,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 23,
+          "z": 3,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 23,
+          "z": 3,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 23,
+          "z": 3,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 23,
+          "z": 3,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "z": 4,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 6,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 7,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 8,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 9,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "z": 4,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 11,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 11,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 11,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 11,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 11,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 11,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 12,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 12,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 12,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 12,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 12,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 12,
+          "z": 4,
+          "color": "#575f79",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 13,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 13,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 13,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 13,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 14,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 14,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 14,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 14,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 15,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 15,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 15,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 15,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 16,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 16,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "thigh-l",
+          "boneId": "bone-thigh-l",
+          "weights": [
+            {
+              "boneId": "bone-thigh-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 16,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 16,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 17,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 17,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 17,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 17,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 18,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 18,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 18,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 18,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 19,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 19,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 19,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 19,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 20,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 20,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 20,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 20,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 21,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 21,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 21,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 21,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 22,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 22,
+          "z": 4,
+          "color": "#7794c8",
+          "material": "matte",
+          "partId": "shin-l",
+          "boneId": "bone-shin-l",
+          "weights": [
+            {
+              "boneId": "bone-shin-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 22,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 22,
+          "z": 4,
+          "color": "#c58c68",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 23,
+          "z": 4,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 23,
+          "z": 4,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 23,
+          "z": 4,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 23,
+          "z": 4,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "z": 5,
+          "color": "#f0c78c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "z": 5,
+          "color": "#659b9c",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 23,
+          "z": 5,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 23,
+          "z": 5,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 23,
+          "z": 5,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 23,
+          "z": 5,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 23,
+          "z": 6,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 5,
+          "y": 23,
+          "z": 6,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "foot-l",
+          "boneId": "bone-foot-l",
+          "weights": [
+            {
+              "boneId": "bone-foot-l",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 10,
+          "y": 23,
+          "z": 6,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "x": 11,
+          "y": 23,
+          "z": 6,
+          "color": "#393b4a",
+          "material": "matte",
+          "partId": "root",
+          "boneId": "bone-root",
+          "weights": [
+            {
+              "boneId": "bone-root",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    "format": "pixel-bug-project",
+    "schemaVersion": 2
+  },
+  "checksum": {
+    "algorithm": "fnv1a32",
+    "value": "ebeae4ad"
+  }
+}
