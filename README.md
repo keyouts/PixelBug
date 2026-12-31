@@ -6,8 +6,6 @@ Pixel Bug brings pixel art, sprite animation, voxel modeling and rigging, printa
 
 [![Pixel Bug Beta Demo](https://img.youtube.com/vi/qi2VMMoDybs/maxresdefault.jpg)](https://youtu.be/qi2VMMoDybs)
 
-[Watch the Play Mode demo](https://youtu.be/5ITtf6u3Zmo) · [User manual (PDF)](PixelBug_UserManual.pdf) · [Privacy policy](PRIVACY_POLICY.md) · [License](LICENSE)
-
 ![Pixel Bug screenshot](PixelBugScreenshot.jpg)
 
 [Getting started](#getting-started) · [Features](#features) · [Examples](#included-examples) · [Shortcuts](#shortcuts) · [Development](#development-and-testing)
